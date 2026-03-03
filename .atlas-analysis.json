@@ -1,0 +1,267 @@
+{
+  "projectType": "framework",
+  "projectName": "Refine",
+  "projectDescription": "A React meta-framework for building CRUD-heavy applications like admin panels, dashboards, and internal tools with unmatched flexibility.",
+  "theme": "mint",
+  "primaryColor": "#0080FF",
+  "lightColor": "#6EB3F7",
+  "darkColor": "#0F8A8A",
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Documentation",
+        "groups": [
+          {
+            "group": "Getting Started",
+            "pages": [
+              "introduction",
+              "installation",
+              "quickstart"
+            ]
+          },
+          {
+            "group": "Core Concepts",
+            "pages": [
+              "concepts/architecture",
+              "concepts/providers",
+              "concepts/resources",
+              "concepts/routing",
+              "concepts/data-fetching",
+              "concepts/authentication",
+              "concepts/authorization"
+            ]
+          },
+          {
+            "group": "Guides",
+            "pages": [
+              "guides/data-providers",
+              "guides/auth-providers",
+              "guides/ui-frameworks",
+              "guides/routing-integration",
+              "guides/forms",
+              "guides/tables",
+              "guides/real-time",
+              "guides/i18n",
+              "guides/notifications",
+              "guides/audit-logs"
+            ]
+          },
+          {
+            "group": "Advanced",
+            "pages": [
+              "advanced/multi-tenancy",
+              "advanced/access-control",
+              "advanced/custom-pages",
+              "advanced/devtools",
+              "advanced/ssr-nextjs",
+              "advanced/ssr-remix"
+            ]
+          },
+          {
+            "group": "Migration",
+            "pages": [
+              "migration/v4-to-v5"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "API Reference",
+        "groups": [
+          {
+            "group": "Core",
+            "pages": [
+              "api/core/refine",
+              "api/core/use-table",
+              "api/core/use-form",
+              "api/core/use-show",
+              "api/core/use-select"
+            ]
+          },
+          {
+            "group": "Data Hooks",
+            "pages": [
+              "api/data/use-list",
+              "api/data/use-one",
+              "api/data/use-many",
+              "api/data/use-create",
+              "api/data/use-update",
+              "api/data/use-delete",
+              "api/data/use-infinite-list",
+              "api/data/use-custom"
+            ]
+          },
+          {
+            "group": "Auth Hooks",
+            "pages": [
+              "api/auth/use-login",
+              "api/auth/use-logout",
+              "api/auth/use-is-authenticated",
+              "api/auth/use-get-identity",
+              "api/auth/use-permissions"
+            ]
+          },
+          {
+            "group": "Access Control",
+            "pages": [
+              "api/access-control/use-can",
+              "api/access-control/can-access"
+            ]
+          },
+          {
+            "group": "Router Hooks",
+            "pages": [
+              "api/router/use-navigation",
+              "api/router/use-go",
+              "api/router/use-parse",
+              "api/router/use-router-type"
+            ]
+          },
+          {
+            "group": "Other Hooks",
+            "pages": [
+              "api/hooks/use-notification",
+              "api/hooks/use-i18n",
+              "api/hooks/use-menu",
+              "api/hooks/use-breadcrumb",
+              "api/hooks/use-modal",
+              "api/hooks/use-export",
+              "api/hooks/use-import"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "Data Providers",
+        "groups": [
+          {
+            "group": "Overview",
+            "pages": [
+              "data-providers/overview",
+              "data-providers/creating-a-provider"
+            ]
+          },
+          {
+            "group": "Supported Providers",
+            "pages": [
+              "data-providers/simple-rest",
+              "data-providers/graphql",
+              "data-providers/supabase",
+              "data-providers/strapi",
+              "data-providers/hasura",
+              "data-providers/nestjs-query",
+              "data-providers/appwrite",
+              "data-providers/airtable",
+              "data-providers/medusa",
+              "data-providers/firebase"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "UI Integrations",
+        "groups": [
+          {
+            "group": "Overview",
+            "pages": [
+              "ui/overview",
+              "ui/headless"
+            ]
+          },
+          {
+            "group": "Supported UI Frameworks",
+            "pages": [
+              "ui/ant-design",
+              "ui/material-ui",
+              "ui/mantine",
+              "ui/chakra-ui"
+            ]
+          },
+          {
+            "group": "Components",
+            "pages": [
+              "ui/components/layout",
+              "ui/components/crud",
+              "ui/components/fields",
+              "ui/components/buttons"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "CLI",
+        "groups": [
+          {
+            "group": "Getting Started",
+            "pages": [
+              "cli/overview",
+              "cli/installation"
+            ]
+          },
+          {
+            "group": "Commands",
+            "pages": [
+              "cli/create",
+              "cli/dev",
+              "cli/build",
+              "cli/run",
+              "cli/update",
+              "cli/add"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "Headless architecture with decoupled business logic",
+    "15+ backend service connectors (REST, GraphQL, Supabase, etc.)",
+    "Multiple UI framework integrations (Ant Design, Material UI, Mantine, Chakra UI)",
+    "Authentication and authorization providers",
+    "SSR support with Next.js and Remix",
+    "State management with React Query",
+    "Real-time/live application support",
+    "Built-in devtools for debugging",
+    "Audit logs and document versioning",
+    "i18n support",
+    "Router-agnostic design"
+  ],
+  "publicApiSurface": [
+    "<Refine />",
+    "useTable()",
+    "useForm()",
+    "useShow()",
+    "useSelect()",
+    "useList()",
+    "useOne()",
+    "useMany()",
+    "useCreate()",
+    "useUpdate()",
+    "useDelete()",
+    "useInfiniteList()",
+    "useCustom()",
+    "useLogin()",
+    "useLogout()",
+    "useIsAuthenticated()",
+    "useGetIdentity()",
+    "usePermissions()",
+    "useCan()",
+    "useNavigation()",
+    "useGo()",
+    "useNotification()",
+    "useTranslate()",
+    "useMenu()",
+    "useBreadcrumb()",
+    "useModal()",
+    "useExport()",
+    "useImport()",
+    "dataProvider",
+    "authProvider",
+    "accessControlProvider",
+    "routerProvider",
+    "notificationProvider",
+    "i18nProvider",
+    "auditLogProvider",
+    "liveProvider"
+  ]
+}
