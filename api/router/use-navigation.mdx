@@ -1,0 +1,252 @@
+---
+title: useNavigation
+description: Navigate between resource pages with useNavigation hook
+---
+
+The `useNavigation` hook provides navigation methods for CRUD operations. It simplifies navigation by automatically resolving resource routes.
+
+<Note>
+  This is an internal hook. For custom navigation, use [`useGo`](/api/router/use-go) instead.
+</Note>
+
+## Usage
+
+```tsx
+import { useNavigation } from "@refinedev/core";
+
+const { list, create, edit, show, clone } = useNavigation();
+```
+
+## Return Values
+
+The hook returns an object with navigation methods and URL generators:
+
+<ResponseField name="create" type="function">
+  Navigate to the create page of a resource.
+  
+  <ParamField name="resource" type="string | IResourceItem" required>
+    The resource name or resource item
+  </ParamField>
+  
+  <ParamField name="type" type="HistoryType" default="push">
+    Navigation type: `"push"` or `"replace"`
+  </ParamField>
+  
+  <ParamField name="meta" type="MetaQuery" default="{}">
+    Additional metadata for route composition
+  </ParamField>
+</ResponseField>
+
+<ResponseField name="edit" type="function">
+  Navigate to the edit page of a resource.
+  
+  <ParamField name="resource" type="string | IResourceItem" required>
+    The resource name or resource item
+  </ParamField>
+  
+  <ParamField name="id" type="BaseKey" required>
+    The record ID to edit
+  </ParamField>
+  
+  <ParamField name="type" type="HistoryType" default="push">
+    Navigation type: `"push"` or `"replace"`
+  </ParamField>
+  
+  <ParamField name="meta" type="MetaQuery" default="{}">
+    Additional metadata for route composition
+  </ParamField>
+</ResponseField>
+
+<ResponseField name="show" type="function">
+  Navigate to the show page of a resource.
+  
+  <ParamField name="resource" type="string | IResourceItem" required>
+    The resource name or resource item
+  </ParamField>
+  
+  <ParamField name="id" type="BaseKey" required>
+    The record ID to show
+  </ParamField>
+  
+  <ParamField name="type" type="HistoryType" default="push">
+    Navigation type: `"push"` or `"replace"`
+  </ParamField>
+  
+  <ParamField name="meta" type="MetaQuery" default="{}">
+    Additional metadata for route composition
+  </ParamField>
+</ResponseField>
+
+<ResponseField name="clone" type="function">
+  Navigate to the clone page of a resource.
+  
+  <ParamField name="resource" type="string | IResourceItem" required>
+    The resource name or resource item
+  </ParamField>
+  
+  <ParamField name="id" type="BaseKey" required>
+    The record ID to clone
+  </ParamField>
+  
+  <ParamField name="type" type="HistoryType" default="push">
+    Navigation type: `"push"` or `"replace"`
+  </ParamField>
+  
+  <ParamField name="meta" type="MetaQuery" default="{}">
+    Additional metadata for route composition
+  </ParamField>
+</ResponseField>
+
+<ResponseField name="list" type="function">
+  Navigate to the list page of a resource.
+  
+  <ParamField name="resource" type="string | IResourceItem" required>
+    The resource name or resource item
+  </ParamField>
+  
+  <ParamField name="type" type="HistoryType" default="push">
+    Navigation type: `"push"` or `"replace"`
+  </ParamField>
+  
+  <ParamField name="meta" type="MetaQuery" default="{}">
+    Additional metadata for route composition
+  </ParamField>
+</ResponseField>
+
+<ResponseField name="createUrl" type="function">
+  Generate URL for the create page without navigating.
+  
+  Returns `string`
+</ResponseField>
+
+<ResponseField name="editUrl" type="function">
+  Generate URL for the edit page without navigating.
+  
+  Returns `string`
+</ResponseField>
+
+<ResponseField name="showUrl" type="function">
+  Generate URL for the show page without navigating.
+  
+  Returns `string`
+</ResponseField>
+
+<ResponseField name="cloneUrl" type="function">
+  Generate URL for the clone page without navigating.
+  
+  Returns `string`
+</ResponseField>
+
+<ResponseField name="listUrl" type="function">
+  Generate URL for the list page without navigating.
+  
+  Returns `string`
+</ResponseField>
+
+## Examples
+
+### Basic Navigation
+
+```tsx
+import { useNavigation } from "@refinedev/core";
+
+const MyComponent = () => {
+  const { list, edit, show, create } = useNavigation();
+
+  return (
+    <div>
+      <button onClick={() => list("posts")}>Go to Posts</button>
+      <button onClick={() => create("posts")}>Create Post</button>
+      <button onClick={() => edit("posts", "1")}>Edit Post 1</button>
+      <button onClick={() => show("posts", "1")}>Show Post 1</button>
+    </div>
+  );
+};
+```
+
+### Using Replace Navigation
+
+```tsx
+import { useNavigation } from "@refinedev/core";
+
+const MyComponent = () => {
+  const { edit } = useNavigation();
+
+  const handleEdit = () => {
+    // Replace current history entry instead of pushing new one
+    edit("posts", "1", "replace");
+  };
+
+  return <button onClick={handleEdit}>Edit Post</button>;
+};
+```
+
+### Generating URLs
+
+```tsx
+import { useNavigation } from "@refinedev/core";
+
+const MyComponent = () => {
+  const { editUrl, showUrl } = useNavigation();
+
+  const editLink = editUrl("posts", "1");
+  const showLink = showUrl("posts", "1");
+
+  return (
+    <div>
+      <a href={editLink}>Edit Post</a>
+      <a href={showLink}>View Post</a>
+    </div>
+  );
+};
+```
+
+### With Meta Query Parameters
+
+```tsx
+import { useNavigation } from "@refinedev/core";
+
+const MyComponent = () => {
+  const { edit } = useNavigation();
+
+  const handleEdit = () => {
+    edit(
+      "posts",
+      "1",
+      "push",
+      {
+        query: {
+          tab: "comments",
+          sort: "date"
+        }
+      }
+    );
+  };
+
+  return <button onClick={handleEdit}>Edit Post</button>;
+};
+```
+
+## Type Definitions
+
+```ts
+type HistoryType = "push" | "replace";
+
+type MetaQuery = {
+  query?: Record<string, unknown>;
+  [key: string]: any;
+};
+
+interface IResourceItem {
+  name: string;
+  identifier?: string;
+  meta?: Record<string, unknown>;
+}
+
+type BaseKey = string | number;
+```
+
+## See Also
+
+- [useGo](/api/router/use-go) - Low-level navigation hook
+- [useParse](/api/router/use-parse) - Parse current route information

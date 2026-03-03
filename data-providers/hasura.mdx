@@ -1,0 +1,595 @@
+---
+title: "Hasura Data Provider"
+description: "Connect your Refine application to Hasura's instant GraphQL APIs"
+---
+
+## Introduction
+
+The Hasura data provider enables you to build Refine applications with [Hasura](https://hasura.io/), an open-source engine that provides instant GraphQL APIs on your databases. It extends the base GraphQL data provider with Hasura-specific features.
+
+## Installation
+
+Install the Hasura data provider package:
+
+<CodeGroup>
+```bash npm
+npm install @refinedev/hasura graphql-tag
+```
+
+```bash yarn
+yarn add @refinedev/hasura graphql-tag
+```
+
+```bash pnpm
+pnpm add @refinedev/hasura graphql-tag
+```
+</CodeGroup>
+
+## Setup
+
+<Steps>
+  <Step title="Create Hasura project">
+    First, create a Hasura project at [hasura.io](https://hasura.io) or deploy your own Hasura instance.
+  </Step>
+
+  <Step title="Create GraphQL client">
+    Create a GraphQL client with your Hasura endpoint:
+
+    ```tsx
+    import { GraphQLClient } from "@refinedev/hasura";
+
+    const client = new GraphQLClient("https://your-hasura.hasura.app/v1/graphql", {
+      headers: {
+        "x-hasura-role": "public",
+      },
+    });
+    ```
+  </Step>
+
+  <Step title="Configure data provider">
+    Configure the Refine app with the Hasura data provider:
+
+    ```tsx
+    import { Refine } from "@refinedev/core";
+    import dataProvider, { GraphQLClient } from "@refinedev/hasura";
+
+    const client = new GraphQLClient("https://your-hasura.hasura.app/v1/graphql", {
+      headers: {
+        "x-hasura-role": "public",
+      },
+    });
+
+    const App = () => {
+      return (
+        <Refine
+          dataProvider={dataProvider(client)}
+        >
+          {/* Your app content */}
+        </Refine>
+      );
+    };
+    ```
+  </Step>
+</Steps>
+
+## Basic Usage
+
+### Get List
+
+Fetch a list of records using GraphQL queries:
+
+```tsx
+import { useList } from "@refinedev/core";
+import gql from "graphql-tag";
+
+const POSTS_QUERY = gql`
+  query GetPosts(
+    $where: posts_bool_exp
+    $order_by: [posts_order_by!]
+    $limit: Int
+    $offset: Int
+  ) {
+    posts(where: $where, order_by: $order_by, limit: $limit, offset: $offset) {
+      id
+      title
+      content
+      created_at
+    }
+    posts_aggregate(where: $where) {
+      aggregate {
+        count
+      }
+    }
+  }
+`;
+
+const { data } = useList({
+  resource: "posts",
+  meta: {
+    gqlQuery: POSTS_QUERY,
+  },
+});
+```
+
+### Get One
+
+Fetch a single record by ID:
+
+```tsx
+import { useOne } from "@refinedev/core";
+import gql from "graphql-tag";
+
+const POST_QUERY = gql`
+  query GetPost($id: uuid!) {
+    posts_by_pk(id: $id) {
+      id
+      title
+      content
+      created_at
+      author {
+        id
+        name
+      }
+    }
+  }
+`;
+
+const { data } = useOne({
+  resource: "posts",
+  id: "uuid-here",
+  meta: {
+    gqlQuery: POST_QUERY,
+  },
+});
+```
+
+### Create
+
+Create a new record using mutations:
+
+```tsx
+import { useCreate } from "@refinedev/core";
+import gql from "graphql-tag";
+
+const CREATE_POST_MUTATION = gql`
+  mutation CreatePost($object: posts_insert_input!) {
+    insert_posts_one(object: $object) {
+      id
+      title
+      content
+    }
+  }
+`;
+
+const { mutate } = useCreate();
+
+const handleSubmit = (values) => {
+  mutate({
+    resource: "posts",
+    values,
+    meta: {
+      gqlMutation: CREATE_POST_MUTATION,
+    },
+  });
+};
+```
+
+### Update
+
+Update an existing record:
+
+```tsx
+import { useUpdate } from "@refinedev/core";
+import gql from "graphql-tag";
+
+const UPDATE_POST_MUTATION = gql`
+  mutation UpdatePost($id: uuid!, $set: posts_set_input!) {
+    update_posts_by_pk(pk_columns: { id: $id }, _set: $set) {
+      id
+      title
+      content
+    }
+  }
+`;
+
+const { mutate } = useUpdate();
+
+const handleUpdate = (id, values) => {
+  mutate({
+    resource: "posts",
+    id,
+    values,
+    meta: {
+      gqlMutation: UPDATE_POST_MUTATION,
+    },
+  });
+};
+```
+
+### Delete
+
+Delete a record:
+
+```tsx
+import { useDelete } from "@refinedev/core";
+import gql from "graphql-tag";
+
+const DELETE_POST_MUTATION = gql`
+  mutation DeletePost($id: uuid!) {
+    delete_posts_by_pk(id: $id) {
+      id
+    }
+  }
+`;
+
+const { mutate } = useDelete();
+
+const handleDelete = (id) => {
+  mutate({
+    resource: "posts",
+    id,
+    meta: {
+      gqlMutation: DELETE_POST_MUTATION,
+    },
+  });
+};
+```
+
+## Authentication
+
+Configure authentication with Hasura using JWT or admin secret:
+
+### Using JWT
+
+```tsx
+import { GraphQLClient } from "@refinedev/hasura";
+
+const client = new GraphQLClient(
+  "https://your-hasura.hasura.app/v1/graphql",
+  {
+    fetch: (url, options) => {
+      const token = localStorage.getItem("token");
+      return fetch(url, {
+        ...options,
+        headers: {
+          ...options?.headers,
+          Authorization: token ? `Bearer ${token}` : "",
+        },
+      });
+    },
+  }
+);
+```
+
+### Using Admin Secret
+
+```tsx
+import { GraphQLClient } from "@refinedev/hasura";
+
+const client = new GraphQLClient(
+  "https://your-hasura.hasura.app/v1/graphql",
+  {
+    headers: {
+      "x-hasura-admin-secret": "your-admin-secret",
+    },
+  }
+);
+```
+
+## Real-time Subscriptions
+
+Hasura supports real-time GraphQL subscriptions:
+
+<Steps>
+  <Step title="Install WebSocket dependencies">
+    <CodeGroup>
+    ```bash npm
+    npm install graphql-ws
+    ```
+
+    ```bash yarn
+    yarn add graphql-ws
+    ```
+
+    ```bash pnpm
+    pnpm add graphql-ws
+    ```
+    </CodeGroup>
+  </Step>
+
+  <Step title="Create WebSocket client">
+    ```tsx
+    import { createClient } from "graphql-ws";
+
+    const wsClient = createClient({
+      url: "wss://your-hasura.hasura.app/v1/graphql",
+      connectionParams: () => {
+        const token = localStorage.getItem("token");
+        return {
+          headers: {
+            Authorization: token ? `Bearer ${token}` : "",
+          },
+        };
+      },
+    });
+    ```
+  </Step>
+
+  <Step title="Configure live provider">
+    ```tsx
+    import { Refine } from "@refinedev/core";
+    import dataProvider, {
+      GraphQLClient,
+      liveProvider,
+    } from "@refinedev/hasura";
+    import { createClient } from "graphql-ws";
+
+    const client = new GraphQLClient("https://your-hasura.hasura.app/v1/graphql");
+    const wsClient = createClient({
+      url: "wss://your-hasura.hasura.app/v1/graphql",
+    });
+
+    const App = () => {
+      return (
+        <Refine
+          dataProvider={dataProvider(client)}
+          liveProvider={liveProvider(wsClient)}
+          options={{ liveMode: "auto" }}
+        >
+          {/* Your app content */}
+        </Refine>
+      );
+    };
+    ```
+  </Step>
+
+  <Step title="Use subscriptions">
+    ```tsx
+    import { useList } from "@refinedev/core";
+    import gql from "graphql-tag";
+
+    const POSTS_SUBSCRIPTION = gql`
+      subscription OnPostsUpdate {
+        posts {
+          id
+          title
+          updated_at
+        }
+      }
+    `;
+
+    const PostList = () => {
+      const { data } = useList({
+        resource: "posts",
+        meta: {
+          gqlQuery: POSTS_QUERY,
+          gqlSubscription: POSTS_SUBSCRIPTION,
+        },
+      });
+
+      // Data automatically updates in real-time
+      return <div>{/* Render posts */}</div>;
+    };
+    ```
+  </Step>
+</Steps>
+
+## Advanced Queries
+
+### Filtering with Hasura Operators
+
+```tsx
+import { useList } from "@refinedev/core";
+import gql from "graphql-tag";
+
+const POSTS_QUERY = gql`
+  query GetPosts($where: posts_bool_exp) {
+    posts(where: $where) {
+      id
+      title
+      views
+    }
+  }
+`;
+
+const { data } = useList({
+  resource: "posts",
+  filters: [
+    {
+      field: "title",
+      operator: "contains",
+      value: "tutorial",
+    },
+    {
+      field: "views",
+      operator: "gte",
+      value: 100,
+    },
+  ],
+  meta: {
+    gqlQuery: POSTS_QUERY,
+  },
+});
+```
+
+### Relationships
+
+Query related data using Hasura relationships:
+
+```tsx
+import { useList } from "@refinedev/core";
+import gql from "graphql-tag";
+
+const POSTS_WITH_AUTHOR_QUERY = gql`
+  query GetPosts {
+    posts {
+      id
+      title
+      content
+      author {
+        id
+        name
+        email
+      }
+      categories {
+        id
+        name
+      }
+    }
+  }
+`;
+
+const { data } = useList({
+  resource: "posts",
+  meta: {
+    gqlQuery: POSTS_WITH_AUTHOR_QUERY,
+  },
+});
+```
+
+### Aggregations
+
+Use Hasura's aggregation features:
+
+```tsx
+import gql from "graphql-tag";
+import { useCustom } from "@refinedev/core";
+
+const POSTS_STATS_QUERY = gql`
+  query GetPostsStats {
+    posts_aggregate {
+      aggregate {
+        count
+        avg {
+          views
+        }
+        max {
+          views
+        }
+      }
+    }
+  }
+`;
+
+const { data } = useCustom({
+  url: "",
+  method: "get",
+  meta: {
+    gqlQuery: POSTS_STATS_QUERY,
+  },
+});
+```
+
+## Complete Example
+
+```tsx
+import { Refine } from "@refinedev/core";
+import dataProvider, {
+  GraphQLClient,
+  liveProvider,
+} from "@refinedev/hasura";
+import { createClient } from "graphql-ws";
+import routerProvider from "@refinedev/react-router";
+import { BrowserRouter } from "react-router";
+
+const API_URL = "https://your-hasura.hasura.app/v1/graphql";
+const WS_URL = "wss://your-hasura.hasura.app/v1/graphql";
+
+const client = new GraphQLClient(API_URL, {
+  fetch: (url, options) => {
+    const token = localStorage.getItem("token");
+    return fetch(url, {
+      ...options,
+      headers: {
+        ...options?.headers,
+        Authorization: token ? `Bearer ${token}` : "",
+      },
+    });
+  },
+});
+
+const wsClient = createClient({
+  url: WS_URL,
+  connectionParams: () => {
+    const token = localStorage.getItem("token");
+    return {
+      headers: {
+        Authorization: token ? `Bearer ${token}` : "",
+      },
+    };
+  },
+});
+
+const App = () => {
+  return (
+    <BrowserRouter>
+      <Refine
+        dataProvider={dataProvider(client)}
+        liveProvider={liveProvider(wsClient)}
+        routerProvider={routerProvider}
+        options={{ liveMode: "auto" }}
+        resources={[
+          {
+            name: "posts",
+            list: "/posts",
+            create: "/posts/create",
+            edit: "/posts/edit/:id",
+            show: "/posts/show/:id",
+          },
+        ]}
+      >
+        {/* Your routes and pages */}
+      </Refine>
+    </BrowserRouter>
+  );
+};
+
+export default App;
+```
+
+## Hasura-Specific Features
+
+### Permission System
+
+Hasura's permission system is automatically respected by the data provider. Configure permissions in your Hasura console.
+
+### Custom Functions
+
+Call Hasura custom functions:
+
+```tsx
+import gql from "graphql-tag";
+import { useCustom } from "@refinedev/core";
+
+const SEARCH_POSTS = gql`
+  query SearchPosts($search: String!) {
+    search_posts(args: { search: $search }) {
+      id
+      title
+      content
+    }
+  }
+`;
+
+const { data } = useCustom({
+  url: "",
+  method: "get",
+  meta: {
+    gqlQuery: SEARCH_POSTS,
+    variables: {
+      search: "tutorial",
+    },
+  },
+});
+```
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="Data Providers Overview" icon="arrow-left" href="/data-providers/overview">
+    Learn about other data providers
+  </Card>
+  <Card title="Hasura Documentation" icon="book" href="https://hasura.io/docs">
+    Explore Hasura features
+  </Card>
+</CardGroup>

@@ -1,0 +1,505 @@
+---
+title: "Medusa Data Provider"
+description: "Connect your Refine application to Medusa, the open-source commerce platform"
+---
+
+## Introduction
+
+The Medusa data provider enables you to build Refine applications with [Medusa](https://medusajs.com/), a set of commerce tools and modules that can be used to build unique commerce experiences.
+
+## Installation
+
+Install the Medusa data provider package:
+
+<CodeGroup>
+```bash npm
+npm install @refinedev/medusa
+```
+
+```bash yarn
+yarn add @refinedev/medusa
+```
+
+```bash pnpm
+pnpm add @refinedev/medusa
+```
+</CodeGroup>
+
+## Setup
+
+<Steps>
+  <Step title="Set up Medusa backend">
+    First, set up a Medusa backend following the [Medusa documentation](https://docs.medusajs.com/).
+  </Step>
+
+  <Step title="Configure data provider">
+    Configure the Refine app with the Medusa data provider:
+
+    ```tsx
+    import { Refine } from "@refinedev/core";
+    import dataProvider from "@refinedev/medusa";
+
+    const App = () => {
+      return (
+        <Refine
+          dataProvider={dataProvider("https://api.example.com")}
+        >
+          {/* Your app content */}
+        </Refine>
+      );
+    };
+    ```
+  </Step>
+</Steps>
+
+## Basic Usage
+
+### Get List
+
+Fetch a list of resources from Medusa:
+
+```tsx
+import { useList } from "@refinedev/core";
+
+const { data } = useList({
+  resource: "products",
+  pagination: {
+    current: 1,
+    pageSize: 10,
+  },
+  sorters: [
+    {
+      field: "created_at",
+      order: "desc",
+    },
+  ],
+});
+```
+
+### Get One
+
+Fetch a single resource by ID:
+
+```tsx
+import { useOne } from "@refinedev/core";
+
+const { data } = useOne({
+  resource: "products",
+  id: "prod_123",
+});
+```
+
+### Create
+
+Create a new resource:
+
+```tsx
+import { useCreate } from "@refinedev/core";
+
+const { mutate } = useCreate();
+
+const handleSubmit = (values) => {
+  mutate({
+    resource: "products",
+    values: {
+      title: values.title,
+      description: values.description,
+      handle: values.handle,
+    },
+  });
+};
+```
+
+### Update
+
+Update an existing resource:
+
+```tsx
+import { useUpdate } from "@refinedev/core";
+
+const { mutate } = useUpdate();
+
+const handleUpdate = (id, values) => {
+  mutate({
+    resource: "products",
+    id,
+    values: {
+      title: values.title,
+      description: values.description,
+    },
+  });
+};
+```
+
+### Delete
+
+Delete a resource:
+
+```tsx
+import { useDelete } from "@refinedev/core";
+
+const { mutate } = useDelete();
+
+const handleDelete = (id) => {
+  mutate({
+    resource: "products",
+    id,
+  });
+};
+```
+
+## Authentication
+
+The Medusa data provider includes built-in authentication support:
+
+```tsx
+import { Refine } from "@refinedev/core";
+import dataProvider, { authProvider } from "@refinedev/medusa";
+
+const API_URL = "https://api.example.com";
+
+const App = () => {
+  return (
+    <Refine
+      dataProvider={dataProvider(API_URL)}
+      authProvider={authProvider(API_URL)}
+    >
+      {/* Your app content */}
+    </Refine>
+  );
+};
+```
+
+### Login
+
+```tsx
+import { useLogin } from "@refinedev/core";
+
+const { mutate: login } = useLogin();
+
+const handleLogin = (email, password) => {
+  login({ email, password });
+};
+```
+
+### Logout
+
+```tsx
+import { useLogout } from "@refinedev/core";
+
+const { mutate: logout } = useLogout();
+
+const handleLogout = () => {
+  logout();
+};
+```
+
+## Working with Products
+
+### List Products
+
+```tsx
+import { useList } from "@refinedev/core";
+
+const { data } = useList({
+  resource: "products",
+  filters: [
+    {
+      field: "status",
+      operator: "eq",
+      value: "published",
+    },
+  ],
+});
+```
+
+### Product Variants
+
+```tsx
+import { useOne } from "@refinedev/core";
+
+const { data: product } = useOne({
+  resource: "products",
+  id: "prod_123",
+});
+
+// Access variants
+const variants = product?.data?.variants;
+```
+
+### Product Images
+
+```tsx
+import { useUpdate } from "@refinedev/core";
+
+const { mutate } = useUpdate();
+
+const handleAddImages = (productId, imageUrls) => {
+  mutate({
+    resource: "products",
+    id: productId,
+    values: {
+      images: imageUrls.map((url) => ({ url })),
+    },
+  });
+};
+```
+
+## Managing Orders
+
+### List Orders
+
+```tsx
+import { useList } from "@refinedev/core";
+
+const { data } = useList({
+  resource: "orders",
+  filters: [
+    {
+      field: "status",
+      operator: "eq",
+      value: "pending",
+    },
+  ],
+  sorters: [
+    {
+      field: "created_at",
+      order: "desc",
+    },
+  ],
+});
+```
+
+### Update Order Status
+
+```tsx
+import { useUpdate } from "@refinedev/core";
+
+const { mutate } = useUpdate();
+
+const handleUpdateStatus = (orderId, status) => {
+  mutate({
+    resource: "orders",
+    id: orderId,
+    values: {
+      status,
+    },
+  });
+};
+```
+
+## Managing Customers
+
+### List Customers
+
+```tsx
+import { useList } from "@refinedev/core";
+
+const { data } = useList({
+  resource: "customers",
+  pagination: {
+    current: 1,
+    pageSize: 20,
+  },
+});
+```
+
+### Customer Details
+
+```tsx
+import { useOne } from "@refinedev/core";
+
+const { data: customer } = useOne({
+  resource: "customers",
+  id: "cus_123",
+});
+
+// Access customer orders
+const orders = customer?.data?.orders;
+```
+
+## Inventory Management
+
+### Update Inventory
+
+```tsx
+import { useUpdate } from "@refinedev/core";
+
+const { mutate } = useUpdate();
+
+const handleUpdateInventory = (variantId, quantity) => {
+  mutate({
+    resource: "variants",
+    id: variantId,
+    values: {
+      inventory_quantity: quantity,
+    },
+  });
+};
+```
+
+## Regions and Shipping
+
+### List Regions
+
+```tsx
+import { useList } from "@refinedev/core";
+
+const { data: regions } = useList({
+  resource: "regions",
+});
+```
+
+### Shipping Options
+
+```tsx
+import { useList } from "@refinedev/core";
+
+const { data: shippingOptions } = useList({
+  resource: "shipping-options",
+  filters: [
+    {
+      field: "region_id",
+      operator: "eq",
+      value: "reg_123",
+    },
+  ],
+});
+```
+
+## Complete Example
+
+```tsx
+import { Refine } from "@refinedev/core";
+import dataProvider, { authProvider } from "@refinedev/medusa";
+import routerProvider from "@refinedev/react-router";
+import { BrowserRouter } from "react-router";
+
+const API_URL = process.env.REACT_APP_MEDUSA_API_URL!;
+
+const App = () => {
+  return (
+    <BrowserRouter>
+      <Refine
+        dataProvider={dataProvider(API_URL)}
+        authProvider={authProvider(API_URL)}
+        routerProvider={routerProvider}
+        resources={[
+          {
+            name: "products",
+            list: "/products",
+            create: "/products/create",
+            edit: "/products/edit/:id",
+            show: "/products/show/:id",
+          },
+          {
+            name: "orders",
+            list: "/orders",
+            show: "/orders/show/:id",
+          },
+          {
+            name: "customers",
+            list: "/customers",
+            show: "/customers/show/:id",
+          },
+        ]}
+      >
+        {/* Your routes and pages */}
+      </Refine>
+    </BrowserRouter>
+  );
+};
+
+export default App;
+```
+
+## Admin Dashboard Example
+
+Here's a complete admin dashboard example:
+
+```tsx
+import { useList } from "@refinedev/core";
+
+const Dashboard = () => {
+  const { data: products } = useList({
+    resource: "products",
+    meta: { select: "count" },
+  });
+
+  const { data: orders } = useList({
+    resource: "orders",
+    filters: [
+      {
+        field: "created_at",
+        operator: "gte",
+        value: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000),
+      },
+    ],
+  });
+
+  const { data: customers } = useList({
+    resource: "customers",
+    meta: { select: "count" },
+  });
+
+  return (
+    <div>
+      <h1>Dashboard</h1>
+      <div>
+        <div>Total Products: {products?.total}</div>
+        <div>Orders This Week: {orders?.data?.length}</div>
+        <div>Total Customers: {customers?.total}</div>
+      </div>
+    </div>
+  );
+};
+```
+
+## Filtering
+
+Medusa supports various filter operators:
+
+```tsx
+import { useList } from "@refinedev/core";
+
+const { data } = useList({
+  resource: "products",
+  filters: [
+    {
+      field: "title",
+      operator: "contains",
+      value: "shirt",
+    },
+    {
+      field: "status",
+      operator: "eq",
+      value: "published",
+    },
+  ],
+});
+```
+
+## Supported Resources
+
+The Medusa data provider supports the following resources:
+
+- `products`: Product management
+- `orders`: Order management
+- `customers`: Customer management
+- `variants`: Product variants
+- `regions`: Regional settings
+- `shipping-options`: Shipping configuration
+- `collections`: Product collections
+- `discounts`: Discount management
+- `gift-cards`: Gift card management
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="Data Providers Overview" icon="arrow-left" href="/data-providers/overview">
+    Learn about other data providers
+  </Card>
+  <Card title="Medusa Documentation" icon="book" href="https://docs.medusajs.com/">
+    Explore Medusa features
+  </Card>
+</CardGroup>

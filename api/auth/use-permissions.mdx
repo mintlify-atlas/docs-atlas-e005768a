@@ -1,0 +1,269 @@
+---
+title: usePermissions
+---
+
+`usePermissions` is a hook that calls the `getPermissions` method from the `authProvider` under the hood. It returns a query result from `@tanstack/react-query`.
+
+## Usage
+
+```tsx
+import { usePermissions } from "@refinedev/core";
+
+const { data: permissions } = usePermissions();
+
+console.log(permissions);
+```
+
+## Parameters
+
+<ParamField path="options" type="UseQueryOptions">
+  Options to configure the query from `@tanstack/react-query`.
+
+  <ParamField path="options.enabled" type="boolean">
+    Enable or disable the query. By default, the query is enabled only if `authProvider.getPermissions` is defined.
+  </ParamField>
+
+  <ParamField path="options.retry" type="boolean | number">
+    Retry configuration for failed queries.
+  </ParamField>
+
+  <ParamField path="options.onSuccess" type="function">
+    Callback function to be called when the query succeeds.
+  </ParamField>
+
+  <ParamField path="options.onError" type="function">
+    Callback function to be called when the query fails.
+  </ParamField>
+
+  <ParamField path="options.meta" type="object">
+    Additional metadata to pass to the query.
+  </ParamField>
+</ParamField>
+
+<ParamField path="params" type="Record<string, any>" optional>
+  Additional parameters to pass to the `authProvider.getPermissions` method.
+</ParamField>
+
+## Return Values
+
+Returns a query result from `@tanstack/react-query`.
+
+<ResponseField name="data" type="TData">
+  The permissions data returned from `authProvider.getPermissions`. The shape and type of this data depends on your `authProvider` implementation.
+</ResponseField>
+
+<ResponseField name="isLoading" type="boolean">
+  Indicates whether the query is loading.
+</ResponseField>
+
+<ResponseField name="isFetching" type="boolean">
+  Indicates whether the query is fetching.
+</ResponseField>
+
+<ResponseField name="isSuccess" type="boolean">
+  Indicates whether the query was successful.
+</ResponseField>
+
+<ResponseField name="isError" type="boolean">
+  Indicates whether the query encountered an error.
+</ResponseField>
+
+<ResponseField name="error" type="any">
+  Error object if the query failed.
+</ResponseField>
+
+<ResponseField name="refetch" type="function">
+  A function to manually refetch the query.
+</ResponseField>
+
+## Type Parameters
+
+<ParamField path="TData" type="any" default="any">
+  Type of the permissions data returned from `authProvider.getPermissions`. Use this to type the permissions object.
+</ParamField>
+
+<ParamField path="TParams" type="Record<string, any>" default="Record<string, any>">
+  Type of the parameters object passed to `authProvider.getPermissions`.
+</ParamField>
+
+## Examples
+
+### Basic Usage
+
+```tsx
+import { usePermissions } from "@refinedev/core";
+
+const Dashboard = () => {
+  const { data: permissions } = usePermissions();
+
+  return (
+    <div>
+      <h1>Dashboard</h1>
+      {permissions?.includes("admin") && (
+        <AdminPanel />
+      )}
+    </div>
+  );
+};
+```
+
+### Conditional Rendering Based on Permissions
+
+```tsx
+import { useGetIdentity, usePermissions } from "@refinedev/core";
+import { Card, Avatar, Typography } from "antd";
+
+interface IUser {
+  id: string;
+  name: string;
+  avatar: string;
+}
+
+const DashboardPage = () => {
+  const { data: identity } = useGetIdentity<IUser>();
+  const { data: permissions } = usePermissions<string[]>();
+
+  return (
+    <div>
+      <Card title="Identity">
+        <Avatar size="large" src={identity?.avatar} />
+        <Typography.Text>{identity?.name}</Typography.Text>
+      </Card>
+
+      <Card title="Permissions">
+        <Typography.Text>{permissions?.join(", ")}</Typography.Text>
+      </Card>
+    </div>
+  );
+};
+```
+
+### With Custom Parameters
+
+```tsx
+import { usePermissions } from "@refinedev/core";
+
+const ResourcePage = () => {
+  const permissions = usePermissions<string[], { permissions: string[] }>({
+    params: { permissions: ["admin", "editor"] },
+  });
+
+  if (permissions.isLoading) {
+    return <div>Loading permissions...</div>;
+  }
+
+  return (
+    <div>
+      <h1>Resource Page</h1>
+      <p>User permissions: {permissions.data?.join(", ")}</p>
+    </div>
+  );
+};
+```
+
+### Role-Based Access Control
+
+```tsx
+import { usePermissions } from "@refinedev/core";
+
+type Role = "admin" | "editor" | "viewer";
+
+const PostsPage = () => {
+  const { data: permissions, isLoading } = usePermissions<Role[]>();
+
+  if (isLoading) {
+    return <div>Checking permissions...</div>;
+  }
+
+  const canCreate = permissions?.includes("admin") || permissions?.includes("editor");
+  const canEdit = permissions?.includes("admin") || permissions?.includes("editor");
+  const canDelete = permissions?.includes("admin");
+
+  return (
+    <div>
+      <h1>Posts</h1>
+      {canCreate && <CreateButton />}
+      <PostsList canEdit={canEdit} canDelete={canDelete} />
+    </div>
+  );
+};
+```
+
+### With Loading State
+
+```tsx
+import { usePermissions } from "@refinedev/core";
+
+const ProtectedComponent = () => {
+  const { data: permissions, isLoading } = usePermissions<string[]>();
+
+  if (isLoading) {
+    return <div>Loading...</div>;
+  }
+
+  if (!permissions?.includes("admin")) {
+    return <div>You don't have permission to access this page</div>;
+  }
+
+  return <div>Admin content</div>;
+};
+```
+
+### Typed Permissions
+
+```tsx
+import { usePermissions } from "@refinedev/core";
+
+interface Permissions {
+  posts: {
+    create: boolean;
+    edit: boolean;
+    delete: boolean;
+  };
+  users: {
+    view: boolean;
+    edit: boolean;
+  };
+}
+
+const App = () => {
+  const { data: permissions } = usePermissions<Permissions>();
+
+  return (
+    <div>
+      {permissions?.posts.create && <CreatePostButton />}
+      {permissions?.users.view && <UsersLink />}
+    </div>
+  );
+};
+```
+
+### Disable Auto-Fetch
+
+```tsx
+import { usePermissions } from "@refinedev/core";
+import { useState } from "react";
+
+const ManualPermissionsCheck = () => {
+  const [enabled, setEnabled] = useState(false);
+
+  const { data: permissions, refetch } = usePermissions({
+    options: {
+      enabled,
+    },
+  });
+
+  return (
+    <div>
+      <button onClick={() => refetch()}>Check Permissions</button>
+      <p>Permissions: {JSON.stringify(permissions)}</p>
+    </div>
+  );
+};
+```
+
+## Related Hooks
+
+- [useGetIdentity](/api/auth/use-get-identity)
+- [useIsAuthenticated](/api/auth/use-is-authenticated)
+- [useCan](/api/access-control/use-can)

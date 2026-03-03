@@ -1,0 +1,203 @@
+---
+title: useLogout
+---
+
+`useLogout` is a hook that calls the `logout` method from the `authProvider` under the hood. It returns a mutation result from `@tanstack/react-query`.
+
+## Usage
+
+```tsx
+import { useLogout } from "@refinedev/core";
+
+const { mutate: logout } = useLogout();
+
+logout();
+```
+
+## Parameters
+
+<ParamField path="mutationOptions" type="UseMutationOptions">
+  Options to configure the mutation from `@tanstack/react-query`.
+
+  <ParamField path="mutationOptions.onSuccess" type="function">
+    Callback function to be called on successful logout.
+  </ParamField>
+
+  <ParamField path="mutationOptions.onError" type="function">
+    Callback function to be called on logout error.
+  </ParamField>
+
+  <ParamField path="mutationOptions.meta" type="object">
+    Additional metadata to pass to the mutation.
+  </ParamField>
+</ParamField>
+
+## Return Values
+
+Returns a mutation result from `@tanstack/react-query`.
+
+<ResponseField name="mutate" type="function">
+  A function to trigger the logout mutation. Accepts an optional object with `redirectPath` as a parameter.
+</ResponseField>
+
+<ResponseField name="mutateAsync" type="function">
+  An async version of `mutate` that returns a Promise.
+</ResponseField>
+
+<ResponseField name="isPending" type="boolean">
+  Indicates whether the logout mutation is in progress.
+</ResponseField>
+
+<ResponseField name="isSuccess" type="boolean">
+  Indicates whether the logout mutation was successful.
+</ResponseField>
+
+<ResponseField name="isError" type="boolean">
+  Indicates whether the logout mutation encountered an error.
+</ResponseField>
+
+<ResponseField name="data" type="AuthActionResponse">
+  The response data from the logout mutation.
+
+  <ResponseField name="data.success" type="boolean">
+    Indicates whether the logout was successful.
+  </ResponseField>
+
+  <ResponseField name="data.redirectTo" type="string" optional>
+    The URL to redirect to after successful logout.
+  </ResponseField>
+
+  <ResponseField name="data.error" type="Error | RefineError" optional>
+    Error object if logout failed.
+  </ResponseField>
+
+  <ResponseField name="data.successNotification" type="SuccessNotificationResponse" optional>
+    Notification message to display on successful logout.
+  </ResponseField>
+</ResponseField>
+
+<ResponseField name="error" type="Error | RefineError">
+  Error object if the mutation failed.
+</ResponseField>
+
+## Type Parameters
+
+<ParamField path="TVariables" type="object" default="{}">
+  Type of the variables object passed to the logout mutation.
+</ParamField>
+
+## Mutation Variables
+
+When calling the `mutate` function, you can pass an optional object with the following properties:
+
+<ParamField path="redirectPath" type="string | false" optional>
+  Custom redirect path after logout. If set to `false`, no redirection will occur. If not provided, the `redirectTo` value from the `authProvider.logout` response will be used.
+</ParamField>
+
+## Examples
+
+### Basic Usage
+
+```tsx
+import { useLogout } from "@refinedev/core";
+import { Button } from "antd";
+
+const LogoutButton = () => {
+  const { mutate: logout, isPending } = useLogout();
+
+  return (
+    <Button
+      type="primary"
+      danger
+      onClick={() => logout()}
+      loading={isPending}
+    >
+      Logout
+    </Button>
+  );
+};
+```
+
+### With Custom Redirect
+
+```tsx
+import { useLogout } from "@refinedev/core";
+import { Button } from "antd";
+
+const LogoutButton = () => {
+  const { mutate: logout } = useLogout<{ redirectTo: string }>();
+
+  return (
+    <Button
+      onClick={() =>
+        logout({
+          redirectTo: "/custom-login",
+        })
+      }
+    >
+      Logout
+    </Button>
+  );
+};
+```
+
+### Prevent Redirect
+
+```tsx
+import { useLogout } from "@refinedev/core";
+
+const { mutate: logout } = useLogout();
+
+// Logout without redirecting
+logout({
+  redirectPath: false,
+});
+```
+
+### In a Menu Component
+
+```tsx
+import { useLogout, useMenu } from "@refinedev/core";
+import { Link } from "react-router-dom";
+
+const Menu = () => {
+  const { mutate: logout } = useLogout();
+  const { menuItems } = useMenu();
+
+  return (
+    <nav>
+      {menuItems.map((item) => (
+        <Link key={item.key} to={item.route ?? "/"}>
+          {item.label}
+        </Link>
+      ))}
+      <button onClick={() => logout()}>Logout</button>
+    </nav>
+  );
+};
+```
+
+### With Callbacks
+
+```tsx
+import { useLogout } from "@refinedev/core";
+
+const { mutate: logout } = useLogout({
+  mutationOptions: {
+    onSuccess: (data) => {
+      console.log("Logged out successfully", data);
+    },
+    onError: (error) => {
+      console.error("Logout failed", error);
+    },
+  },
+});
+
+logout();
+```
+
+## Related Hooks
+
+- [useLogin](/api/auth/use-login)
+- [useIsAuthenticated](/api/auth/use-is-authenticated)
+- [useGetIdentity](/api/auth/use-get-identity)

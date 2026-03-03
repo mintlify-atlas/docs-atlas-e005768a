@@ -1,0 +1,418 @@
+---
+title: useImport
+description: Hook for importing CSV data into your application
+---
+
+`useImport` is a React hook that handles CSV file imports. It parses CSV files and creates records in your data provider with support for batch processing and progress tracking.
+
+## Usage
+
+```tsx
+import { useImport } from "@refinedev/core";
+
+const PostList = () => {
+  const { inputProps, isLoading } = useImport();
+
+  return (
+    <div>
+      <input {...inputProps} disabled={isLoading} />
+      {isLoading && <p>Importing...</p>}
+    </div>
+  );
+};
+```
+
+## Parameters
+
+<ParamField name="resource" type="string">
+  Resource name for API data interactions. If not provided, it will be inferred from the current route.
+</ParamField>
+
+<ParamField name="mapData" type="MapDataFn<TItem, TVariables>">
+  A mapping function that runs for every parsed CSV row. Use this to transform data before creating records.
+
+  ```typescript
+  (item: TItem, index?: number, items?: TItem[]) => TVariables
+  ```
+</ParamField>
+
+<ParamField name="paparseOptions" type="papaparse.ParseConfig">
+  Configuration options for CSV parsing. See [PapaParse documentation](https://www.papaparse.com/docs#config).
+</ParamField>
+
+<ParamField name="batchSize" type="number" default="Number.MAX_SAFE_INTEGER">
+  Number of records to process in each batch.
+  - If `1`, records are created one by one using `create`
+  - If greater than `1`, records are batched and `createMany` is used
+  - Default sends all records in a single batch
+</ParamField>
+
+<ParamField name="onFinish" type="(results: OnFinishParams<TVariables, TData>) => void">
+  Callback function called when all import operations complete. Receives succeeded and errored results.
+</ParamField>
+
+<ParamField name="meta" type="MetaQuery">
+  Metadata to pass to the data provider.
+</ParamField>
+
+<ParamField name="onProgress" type="(params: OnProgressParams) => void">
+  Callback function that receives progress updates during import.
+
+  ```typescript
+  type OnProgressParams = {
+    totalAmount: number;
+    processedAmount: number;
+  };
+  ```
+</ParamField>
+
+<ParamField name="dataProviderName" type="string">
+  Name of the data provider to use if you have multiple providers.
+</ParamField>
+
+## Return Values
+
+<ResponseField name="inputProps" type="UseImportInputPropsType">
+  Props to spread on an HTML file input element.
+
+  <ResponseField name="type" type="'file'">
+    Input type.
+  </ResponseField>
+
+  <ResponseField name="accept" type="'.csv'">
+    Accepted file types.
+  </ResponseField>
+
+  <ResponseField name="onChange" type="(event: React.ChangeEvent<HTMLInputElement>) => void">
+    Change handler for the file input.
+  </ResponseField>
+</ResponseField>
+
+<ResponseField name="mutationResult" type="UseCreateReturnType | UseCreateManyReturnType">
+  The mutation result from either `useCreate` or `useCreateMany`, depending on `batchSize`.
+</ResponseField>
+
+<ResponseField name="isLoading" type="boolean">
+  Loading state indicator. `true` while parsing and importing data.
+</ResponseField>
+
+<ResponseField name="handleChange" type="HandleChangeType<TVariables, TData>">
+  Manual handler function for file changes. Use this if you need custom file input handling.
+
+  ```typescript
+  (params: { file: Partial<File> }) => Promise<CreatedValuesType<TVariables, TData>[]>
+  ```
+</ResponseField>
+
+## Examples
+
+### Basic Import
+
+```tsx
+import { useImport } from "@refinedev/core";
+
+const PostImport = () => {
+  const { inputProps, isLoading } = useImport();
+
+  return (
+    <div>
+      <label>
+        Import CSV:
+        <input {...inputProps} disabled={isLoading} />
+      </label>
+      {isLoading && <p>Importing data...</p>}
+    </div>
+  );
+};
+```
+
+### Import with Data Mapping
+
+```tsx
+import { useImport } from "@refinedev/core";
+
+const UserImport = () => {
+  const { inputProps } = useImport({
+    mapData: (item) => ({
+      name: item.Name,
+      email: item.Email,
+      role: item.Role || "user",
+      active: item.Status === "Active",
+    }),
+  });
+
+  return <input {...inputProps} />;
+};
+```
+
+### Import with Batch Size
+
+```tsx
+import { useImport } from "@refinedev/core";
+
+const BulkImport = () => {
+  const { inputProps, isLoading } = useImport({
+    batchSize: 50, // Process 50 records at a time
+  });
+
+  return (
+    <div>
+      <input {...inputProps} />
+      {isLoading && <p>Processing in batches of 50...</p>}
+    </div>
+  );
+};
+```
+
+### Import with Progress Tracking
+
+```tsx
+import { useImport } from "@refinedev/core";
+import { useState } from "react";
+
+const ImportWithProgress = () => {
+  const [progress, setProgress] = useState(0);
+
+  const { inputProps, isLoading } = useImport({
+    onProgress: ({ totalAmount, processedAmount }) => {
+      const percentage = (processedAmount / totalAmount) * 100;
+      setProgress(percentage);
+    },
+  });
+
+  return (
+    <div>
+      <input {...inputProps} />
+      {isLoading && (
+        <div>
+          <p>Importing... {progress.toFixed(0)}%</p>
+          <progress value={progress} max={100} />
+        </div>
+      )}
+    </div>
+  );
+};
+```
+
+### Import with Completion Handler
+
+```tsx
+import { useImport, useNotification } from "@refinedev/core";
+
+const ImportWithNotification = () => {
+  const { open } = useNotification();
+
+  const { inputProps } = useImport({
+    onFinish: (results) => {
+      const successCount = results.succeeded.length;
+      const errorCount = results.errored.length;
+
+      open?.({
+        type: successCount > 0 ? "success" : "error",
+        message: "Import Complete",
+        description: `Successfully imported ${successCount} records. ${errorCount} errors.`,
+      });
+    },
+  });
+
+  return <input {...inputProps} />;
+};
+```
+
+### Custom File Input Button
+
+```tsx
+import { useImport } from "@refinedev/core";
+import { useRef } from "react";
+
+const CustomImportButton = () => {
+  const { inputProps, isLoading } = useImport();
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  return (
+    <div>
+      <input
+        {...inputProps}
+        ref={fileInputRef}
+        style={{ display: "none" }}
+      />
+      <button
+        onClick={() => fileInputRef.current?.click()}
+        disabled={isLoading}
+      >
+        {isLoading ? "Importing..." : "Import CSV"}
+      </button>
+    </div>
+  );
+};
+```
+
+### Import with Custom CSV Parsing
+
+```tsx
+import { useImport } from "@refinedev/core";
+
+const CustomParseImport = () => {
+  const { inputProps } = useImport({
+    paparseOptions: {
+      header: true,
+      skipEmptyLines: true,
+      delimiter: ";",
+      encoding: "UTF-8",
+    },
+  });
+
+  return <input {...inputProps} />;
+};
+```
+
+### Import with One-by-One Processing
+
+```tsx
+import { useImport } from "@refinedev/core";
+
+const SequentialImport = () => {
+  const { inputProps, isLoading } = useImport({
+    batchSize: 1, // Process one record at a time
+  });
+
+  return (
+    <div>
+      <input {...inputProps} />
+      {isLoading && <p>Processing records sequentially...</p>}
+    </div>
+  );
+};
+```
+
+### Manual File Handling
+
+```tsx
+import { useImport } from "@refinedev/core";
+
+const ManualImport = () => {
+  const { handleChange, isLoading } = useImport();
+
+  const onFileSelect = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (file) {
+      const results = await handleChange({ file });
+      console.log("Import results:", results);
+    }
+  };
+
+  return (
+    <input
+      type="file"
+      accept=".csv"
+      onChange={onFileSelect}
+      disabled={isLoading}
+    />
+  );
+};
+```
+
+### Advanced Import with Error Handling
+
+```tsx
+import { useImport, useNotification } from "@refinedev/core";
+import { useState } from "react";
+
+const AdvancedImport = () => {
+  const { open } = useNotification();
+  const [errors, setErrors] = useState([]);
+
+  const { inputProps, isLoading } = useImport({
+    batchSize: 100,
+    mapData: (item) => ({
+      title: item.Title,
+      content: item.Content,
+      status: item.Status || "draft",
+    }),
+    onFinish: (results) => {
+      if (results.errored.length > 0) {
+        setErrors(results.errored);
+        open?.({
+          type: "error",
+          message: "Import Errors",
+          description: `${results.errored.length} records failed to import.`,
+        });
+      } else {
+        open?.({
+          type: "success",
+          message: "Import Successful",
+          description: `${results.succeeded.length} records imported successfully.`,
+        });
+      }
+    },
+  });
+
+  return (
+    <div>
+      <input {...inputProps} />
+      {isLoading && <p>Importing...</p>}
+      {errors.length > 0 && (
+        <div>
+          <h3>Import Errors:</h3>
+          <ul>
+            {errors.map((error, index) => (
+              <li key={index}>{JSON.stringify(error.response)}</li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </div>
+  );
+};
+```
+
+## CSV Format
+
+The CSV file should have headers in the first row. Example:
+
+```csv
+Name,Email,Status
+John Doe,john@example.com,Active
+Jane Smith,jane@example.com,Active
+Bob Johnson,bob@example.com,Inactive
+```
+
+## API Reference
+
+Type definitions:
+
+```typescript
+export type MapDataFn<TItem, TVariables> = (
+  item: TItem,
+  index?: number,
+  items?: TItem[],
+) => TVariables;
+
+export type OnFinishParams<TVariables, TData> = {
+  succeeded: ImportSuccessResult<TVariables, TData>[];
+  errored: ImportErrorResult<TVariables>[];
+};
+
+export type OnProgressParams = {
+  totalAmount: number;
+  processedAmount: number;
+};
+
+export type UseImportInputPropsType = {
+  type: "file";
+  accept: string;
+  onChange: (event: React.ChangeEvent<HTMLInputElement>) => void;
+};
+```
+
+<Note>
+  If `batchSize` is greater than 1, your data provider must implement the `createMany` method. If it's set to 1, only the `create` method is required.
+</Note>
+
+<Tip>
+  Use the `mapData` function to validate and transform CSV data before creating records. This is the perfect place to set default values, format dates, or validate required fields.
+</Tip>
+
+<Warning>
+  Large CSV files with small batch sizes may result in many API requests. Consider using larger batch sizes for better performance, but ensure your API can handle batch operations.
+</Warning>

@@ -1,0 +1,215 @@
+---
+title: <Refine />
+---
+
+The `<Refine />` component is the entry point of a refine app. It is where the highest level of configuration of the app occurs.
+
+## Usage
+
+```tsx
+import { Refine } from "@refinedev/core";
+import dataProvider from "@refinedev/simple-rest";
+
+const App = () => (
+  <Refine
+    dataProvider={dataProvider("https://api.fake-rest.refine.dev")}
+    resources={[
+      {
+        name: "posts",
+        list: "/posts",
+      },
+    ]}
+  >
+    {/* Your app content */}
+  </Refine>
+);
+```
+
+## Props
+
+<ParamField path="dataProvider" type="DataProvider | DataProviders" required>
+  A `dataProvider` is the place where a refine app communicates with an API. Data providers act as adapters for refine, making it possible to consume different APIs and data services.
+  
+  [See the data provider documentation](https://refine.dev/docs/data/data-provider) for more details.
+</ParamField>
+
+<ParamField path="resources" type="ResourceProps[]">
+  Predefined interaction points for a refine app. A resource represents an entity in an endpoint in the API. While not required, it is used in resource detection and creation of routes for the app.
+  
+  ```tsx
+  resources={[
+    {
+      name: "posts",
+      list: "/posts",
+      create: "/posts/create",
+      edit: "/posts/edit/:id",
+      show: "/posts/show/:id",
+    },
+  ]}
+  ```
+</ParamField>
+
+<ParamField path="authProvider" type="AuthProvider">
+  Handles authentication logic like login, logout flow and checking user credentials. It is an object with methods that refine uses when necessary.
+  
+  [See the auth provider documentation](https://refine.dev/docs/authentication/auth-provider) for more details.
+</ParamField>
+
+<ParamField path="routerProvider" type="RouterProvider">
+  Router bindings for refine. A simple interface for refine to interact with your router in a flexible way.
+  
+  [See the router provider documentation](https://refine.dev/docs/routing/router-provider) for more details.
+</ParamField>
+
+<ParamField path="notificationProvider" type="NotificationProvider | (() => NotificationProvider)">
+  Handles notification logics. It is an object with methods that refine uses when necessary.
+  
+  [See the notification provider documentation](https://refine.dev/docs/notification/notification-provider) for more details.
+</ParamField>
+
+<ParamField path="liveProvider" type="LiveProvider">
+  Lets you add Realtime support to your app. It can be used to update and show data in Realtime throughout your app.
+  
+  [See the live provider documentation](https://refine.dev/docs/realtime/live-provider) for more details.
+</ParamField>
+
+<ParamField path="accessControlProvider" type="AccessControlProvider">
+  The entry point for implementing access control for refine apps.
+  
+  [See the access control provider documentation](https://refine.dev/docs/authorization/access-control-provider) for more details.
+</ParamField>
+
+<ParamField path="auditLogProvider" type="AuditLogProvider">
+  Allows you to track changes in your data and keep track of who made the changes.
+  
+  [See the audit log provider documentation](https://refine.dev/docs/audit-logs/audit-log-provider) for more details.
+</ParamField>
+
+<ParamField path="i18nProvider" type="I18nProvider">
+  Lets you add i18n support to your app, making you able to use any i18n framework.
+  
+  [See the i18n provider documentation](https://refine.dev/docs/i18n/i18n-provider) for more details.
+</ParamField>
+
+<ParamField path="onLiveEvent" type="(event: LiveEvent) => void">
+  Callback to handle all live events.
+</ParamField>
+
+<ParamField path="options" type="IRefineOptions">
+  Used to configure the app.
+  
+  <ParamField path="options.mutationMode" type="'pessimistic' | 'optimistic' | 'undoable'" default="pessimistic">
+    Determines when mutations are executed.
+  </ParamField>
+  
+  <ParamField path="options.syncWithLocation" type="boolean" default="false">
+    Whether to sync the resource, action, and id values with the browser URL.
+  </ParamField>
+  
+  <ParamField path="options.warnWhenUnsavedChanges" type="boolean" default="false">
+    When you have unsaved changes and try to leave the current page, a confirmation modal will be shown.
+  </ParamField>
+  
+  <ParamField path="options.undoableTimeout" type="number" default="5000">
+    Duration to wait before executing mutations when `mutationMode = "undoable"`.
+  </ParamField>
+  
+  <ParamField path="options.liveMode" type="'auto' | 'manual' | 'off'" default="off">
+    Whether to update data automatically or manually if a related live event is received.
+  </ParamField>
+  
+  <ParamField path="options.disableTelemetry" type="boolean" default="false">
+    Disable telemetry data collection.
+  </ParamField>
+  
+  <ParamField path="options.disableRouteChangeHandler" type="boolean" default="false">
+    Disable route change handler.
+  </ParamField>
+  
+  <ParamField path="options.redirect" type="object">
+    Page to redirect after a successful mutation.
+    
+    <ParamField path="redirect.afterCreate" type="'show' | 'edit' | 'list' | false" default="list">
+      Redirect after create action.
+    </ParamField>
+    
+    <ParamField path="redirect.afterClone" type="'show' | 'edit' | 'list' | false" default="list">
+      Redirect after clone action.
+    </ParamField>
+    
+    <ParamField path="redirect.afterEdit" type="'show' | 'edit' | 'list' | false" default="list">
+      Redirect after edit action.
+    </ParamField>
+  </ParamField>
+  
+  <ParamField path="options.reactQuery" type="object">
+    react-query configuration.
+    
+    <ParamField path="reactQuery.clientConfig" type="QueryClientConfig | QueryClient">
+      Custom QueryClient configuration or instance.
+    </ParamField>
+  </ParamField>
+  
+  <ParamField path="options.textTransformers" type="object">
+    Text transformation functions for resource names.
+    
+    <ParamField path="textTransformers.humanize" type="(text: string) => string">
+      Convert a camelized/dasherized/underscored string into a humanized one.
+    </ParamField>
+    
+    <ParamField path="textTransformers.plural" type="(word: string) => string">
+      Pluralize a word.
+    </ParamField>
+    
+    <ParamField path="textTransformers.singular" type="(word: string) => string">
+      Singularize a word.
+    </ParamField>
+  </ParamField>
+  
+  <ParamField path="options.disableServerSideValidation" type="boolean" default="false">
+    Disables server-side validation globally for the useForm hook.
+  </ParamField>
+  
+  <ParamField path="options.title" type="object">
+    Icon and name for the app title. Used as default values in themed layouts and auth pages.
+    
+    <ParamField path="title.icon" type="React.ReactNode">
+      App icon.
+    </ParamField>
+    
+    <ParamField path="title.text" type="React.ReactNode">
+      App title text.
+    </ParamField>
+  </ParamField>
+</ParamField>
+
+## Example
+
+```tsx
+import { Refine } from "@refinedev/core";
+import dataProvider from "@refinedev/simple-rest";
+import routerProvider from "@refinedev/react-router-v6";
+
+const App = () => (
+  <Refine
+    dataProvider={dataProvider("https://api.fake-rest.refine.dev")}
+    routerProvider={routerProvider}
+    resources={[
+      {
+        name: "posts",
+        list: "/posts",
+        create: "/posts/create",
+        edit: "/posts/edit/:id",
+        show: "/posts/show/:id",
+      },
+    ]}
+    options={{
+      syncWithLocation: true,
+      warnWhenUnsavedChanges: true,
+      mutationMode: "optimistic",
+    }}
+  >
+    {/* Your app content */}
+  </Refine>
+);
+```

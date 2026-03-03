@@ -1,80 +1,253 @@
 ---
-title: "Quickstart"
-description: "Start building awesome documentation in minutes"
+title: Quick start
+description: Build your first Refine application in minutes. Follow this hands-on tutorial to create a working CRUD app with authentication and data tables.
 ---
 
-## Get started in three steps
+This quick start guide will help you build your first Refine application. We'll create a product management app with list, create, and edit functionality.
 
-Get your documentation site running locally and make your first customization.
+<Note>
+This tutorial uses Vite + Material UI + REST API. You can choose different options based on your preferences.
+</Note>
 
-### Step 1: Set up your local environment
+## Create your project
 
-<AccordionGroup>
-  <Accordion icon="copy" title="Clone your docs locally">
-    During the onboarding process, you created a GitHub repository with your docs content if you didn't already have one. You can find a link to this repository in your [dashboard](https://dashboard.mintlify.com).
-    
-    To clone the repository locally so that you can make and preview changes to your docs, follow the [Cloning a repository](https://docs.github.com/en/repositories/creating-and-managing-repositories/cloning-a-repository) guide in the GitHub docs.
-  </Accordion>
-  <Accordion icon="rectangle-terminal" title="Start the preview server">
-    1. Install the Mintlify CLI: `npm i -g mint`
-    2. Navigate to your docs directory and run: `mint dev`
-    3. Open `http://localhost:3000` to see your docs live!
-    
-    <Tip>Your preview updates automatically as you edit files.</Tip>
-  </Accordion>
-</AccordionGroup>
+Start by creating a new Refine project using the CLI:
 
-### Step 2: Deploy your changes
+<CodeGroup>
+```bash npm
+npm create refine-app@latest my-refine-app
+```
 
-<AccordionGroup>
-  <Accordion icon="github" title="Install our GitHub app">
-    Install the Mintlify GitHub app from your [dashboard](https://dashboard.mintlify.com/settings/organization/github-app).
-    
-    Our GitHub app automatically deploys your changes to your docs site, so you don't need to manage deployments yourself.
-</Accordion>
-<Accordion icon="palette" title="Update your site name and colors">
-    For a first change, let's update the name and colors of your docs site.
+```bash yarn
+yarn create refine-app my-refine-app
+```
 
-    1. Open `docs.json` in your editor.
-    2. Change the `"name"` field to your project name.
-    3. Update the `"colors"` to match your brand.
-    4. Save and see your changes instantly at `http://localhost:3000`.
+```bash pnpm
+pnpm create refine-app my-refine-app
+```
+</CodeGroup>
 
-    <Tip>Try changing the primary color to see an immediate difference!</Tip>
-  </Accordion>
-</AccordionGroup>
+When prompted, select the following options:
 
-### Step 3: Go live
+<Steps>
+  <Step title="Choose Vite as your platform">
+    Vite provides fast build times and great developer experience.
+  </Step>
+  
+  <Step title="Select Material UI for the UI framework">
+    Material UI offers a comprehensive set of pre-built components.
+  </Step>
+  
+  <Step title="Pick REST API as your data provider">
+    We'll use a demo REST API for this tutorial.
+  </Step>
+  
+  <Step title="Configure authentication">
+    You can skip authentication for now or add it later.
+  </Step>
+</Steps>
 
-<Accordion icon="rocket" title="Publish your docs">
-  1. Commit and push your changes.
-  2. Your docs will update and be live in moments!
-</Accordion>
+## Understanding the Refine component
+
+The heart of every Refine application is the `<Refine>` component. Open `src/App.tsx` to see the basic structure:
+
+```tsx src/App.tsx
+import { Refine } from "@refinedev/core";
+import { ThemedLayout } from "@refinedev/mui";
+import dataProvider from "@refinedev/simple-rest";
+import routerProvider from "@refinedev/react-router";
+import { BrowserRouter, Outlet, Route, Routes } from "react-router";
+import CssBaseline from "@mui/material/CssBaseline";
+
+export default function App() {
+  return (
+    <BrowserRouter>
+      <CssBaseline />
+      <Refine
+        dataProvider={dataProvider("https://api.fake-rest.refine.dev")}
+        routerProvider={routerProvider}
+        resources={[
+          {
+            name: "products",
+            list: "/products",
+          },
+        ]}
+      >
+        <Routes>
+          <Route
+            element={
+              <ThemedLayout>
+                <Outlet />
+              </ThemedLayout>
+            }
+          >
+            <Route path="/products">
+              <Route index element={<ProductList />} />
+            </Route>
+          </Route>
+        </Routes>
+      </Refine>
+    </BrowserRouter>
+  );
+}
+```
+
+<Tip>
+The `dataProvider` prop tells Refine how to communicate with your backend API. The `resources` prop defines the data entities in your application.
+</Tip>
+
+## Create a list page
+
+Now let's create a page to display a list of products. Create a new file `src/pages/products/list.tsx`:
+
+```tsx src/pages/products/list.tsx
+import React from "react";
+import { List, useDataGrid, DateField } from "@refinedev/mui";
+import { DataGrid, GridColDef } from "@mui/x-data-grid";
+import { useMany } from "@refinedev/core";
+
+export const ProductList = () => {
+  const { dataGridProps } = useDataGrid();
+
+  const { data: categories, isLoading } = useMany({
+    resource: "categories",
+    ids:
+      dataGridProps?.rows?.map((item) => item?.category?.id).filter(Boolean) ??
+      [],
+    queryOptions: {
+      enabled: !!dataGridProps?.rows,
+    },
+  });
+
+  const columns = React.useMemo<GridColDef[]>(
+    () => [
+      { field: "id", headerName: "ID", type: "number" },
+      { field: "name", flex: 1, headerName: "Name" },
+      {
+        field: "category",
+        flex: 1,
+        headerName: "Category",
+        display: "flex",
+        renderCell: ({ value }) =>
+          isLoading
+            ? "Loading..."
+            : categories?.data?.find((item) => item.id === value?.id)?.title,
+      },
+      {
+        field: "createdAt",
+        flex: 1,
+        headerName: "Created at",
+        display: "flex",
+        renderCell: ({ value }) => <DateField value={value} />,
+      },
+    ],
+    [categories?.data, isLoading],
+  );
+
+  return (
+    <List>
+      <DataGrid {...dataGridProps} columns={columns} />
+    </List>
+  );
+};
+```
+
+### What's happening here?
+
+Let's break down the key parts:
+
+- **`useDataGrid` hook** - Automatically handles pagination, sorting, and filtering for Material UI's DataGrid
+- **`useMany` hook** - Fetches related category data for each product
+- **`<List>` component** - Provides a pre-built wrapper with create button, breadcrumbs, and other utilities
+- **`<DataGrid>` component** - Material UI's data table with built-in features
+
+<Note>
+Refine hooks like `useDataGrid` and `useMany` automatically communicate with your data provider, managing loading states, error handling, and caching.
+</Note>
+
+## Add create and edit pages
+
+Update your `resources` configuration to include create and edit routes:
+
+```tsx src/App.tsx
+resources={[
+  {
+    name: "products",
+    list: "/products",
+    create: "/products/create",
+    edit: "/products/edit/:id",
+  },
+]}
+```
+
+Refine will automatically:
+- Add a "Create" button to the list page
+- Add "Edit" buttons to each row in the table
+- Handle navigation between pages
+
+## Run your application
+
+Start the development server:
+
+<CodeGroup>
+```bash npm
+npm run dev
+```
+
+```bash yarn
+yarn dev
+```
+
+```bash pnpm
+pnpm dev
+```
+</CodeGroup>
+
+Open your browser at `http://localhost:5173` and you'll see your Refine application with:
+
+- A navigation menu automatically generated from your resources
+- A product list page with sorting and pagination
+- Loading states and error handling built-in
+
+## Key concepts you've learned
+
+<Steps>
+  <Step title="The Refine component">
+    The `<Refine>` component is the entry point that configures your application with providers and resources.
+  </Step>
+  
+  <Step title="Data providers">
+    Data providers abstract away API communication, making it easy to switch between different backends.
+  </Step>
+  
+  <Step title="Resources">
+    Resources define your data entities and their routes. Refine uses this to generate navigation and route handling.
+  </Step>
+  
+  <Step title="Hooks">
+    Refine hooks like `useDataGrid` and `useMany` handle data fetching, mutations, and state management automatically.
+  </Step>
+</Steps>
 
 ## Next steps
 
-Now that you have your docs running, explore these key features:
+Now that you have a basic Refine application running, you can:
 
 <CardGroup cols={2}>
-
-<Card title="Write Content" icon="pen-to-square" href="/essentials/markdown">
-  Learn MDX syntax and start writing your documentation.
-</Card>
-
-<Card title="Customize style" icon="palette" href="/essentials/settings">
-  Make your docs match your brand perfectly.
-</Card>
-
-<Card title="Add code examples" icon="square-code" href="/essentials/code">
-  Include syntax-highlighted code blocks.
-</Card>
-
-<Card title="API documentation" icon="code" href="/api-reference/introduction">
-  Auto-generate API docs from OpenAPI specs.
-</Card>
-
+  <Card title="Add authentication" icon="lock" href="/authentication">
+    Secure your application with login and access control
+  </Card>
+  <Card title="Customize the UI" icon="palette" href="/ui-customization">
+    Style your application and override default components
+  </Card>
+  <Card title="Connect to your API" icon="plug" href="/data-providers">
+    Replace the demo API with your own backend
+  </Card>
+  <Card title="Follow the tutorial" icon="book" href="/tutorial">
+    Build a full-featured CRUD application step-by-step
+  </Card>
 </CardGroup>
 
-<Note>
-  **Need help?** See our [full documentation](https://mintlify.com/docs) or join our [community](https://mintlify.com/community).
-</Note>
+<Tip>
+Explore [real-world examples](https://refine.dev/templates/) to see how Refine handles complex scenarios like multi-tenancy, real-time updates, and advanced filtering.
+</Tip>

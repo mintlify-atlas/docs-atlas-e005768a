@@ -1,0 +1,162 @@
+---
+title: useNotification
+description: Hook for displaying notifications to users
+---
+
+`useNotification` is a React hook that provides access to the notification system in Refine. It allows you to display success, error, and progress notifications to your users.
+
+## Usage
+
+```tsx
+import { useNotification } from "@refinedev/core";
+
+const MyComponent = () => {
+  const { open, close } = useNotification();
+
+  const handleClick = () => {
+    open?.({
+      type: "success",
+      message: "Success",
+      description: "Operation completed successfully",
+    });
+  };
+
+  return <button onClick={handleClick}>Show Notification</button>;
+};
+```
+
+## Return Values
+
+The hook returns an object with the following properties:
+
+<ResponseField name="open" type="function" required>
+  Function to open/display a notification.
+
+  <ParamField name="params" type="OpenNotificationParams">
+    Configuration object for the notification.
+
+    <ParamField name="key" type="string">
+      Unique identifier for the notification. Used for closing specific notifications.
+    </ParamField>
+
+    <ParamField name="message" type="string" required>
+      The main notification message text.
+    </ParamField>
+
+    <ParamField name="type" type="'success' | 'error' | 'progress'" required>
+      Type of notification to display.
+    </ParamField>
+
+    <ParamField name="description" type="string">
+      Additional description text for the notification.
+    </ParamField>
+
+    <ParamField name="cancelMutation" type="() => void">
+      Callback function to cancel an ongoing mutation (used with undoable mutations).
+    </ParamField>
+
+    <ParamField name="undoableTimeout" type="number">
+      Timeout duration in milliseconds for undoable notifications.
+    </ParamField>
+  </ParamField>
+</ResponseField>
+
+<ResponseField name="close" type="function">
+  Function to close a specific notification by its key.
+
+  <ParamField name="key" type="string" required>
+    The unique identifier of the notification to close.
+  </ParamField>
+</ResponseField>
+
+## Examples
+
+### Basic Notification
+
+```tsx
+import { useNotification } from "@refinedev/core";
+
+const MyComponent = () => {
+  const { open } = useNotification();
+
+  const showSuccess = () => {
+    open?.({
+      type: "success",
+      message: "Success",
+      description: "Your changes have been saved",
+    });
+  };
+
+  return <button onClick={showSuccess}>Save</button>;
+};
+```
+
+### Error Notification
+
+```tsx
+import { useNotification } from "@refinedev/core";
+
+const MyComponent = () => {
+  const { open } = useNotification();
+
+  const showError = () => {
+    open?.({
+      type: "error",
+      message: "Error",
+      description: "Something went wrong. Please try again.",
+    });
+  };
+
+  return <button onClick={showError}>Trigger Error</button>;
+};
+```
+
+### Closeable Notification
+
+```tsx
+import { useNotification } from "@refinedev/core";
+
+const MyComponent = () => {
+  const { open, close } = useNotification();
+
+  const showNotification = () => {
+    open?.({
+      key: "unique-notification",
+      type: "progress",
+      message: "Processing",
+      description: "Your request is being processed...",
+    });
+
+    // Close after 3 seconds
+    setTimeout(() => {
+      close?.("unique-notification");
+    }, 3000);
+  };
+
+  return <button onClick={showNotification}>Start Process</button>;
+};
+```
+
+## API Reference
+
+Type definitions from source code:
+
+```typescript
+export type OpenNotificationParams = {
+  key?: string;
+  message: string;
+  type: "success" | "error" | "progress";
+  description?: string;
+  cancelMutation?: () => void;
+  undoableTimeout?: number;
+};
+
+export interface INotificationContext {
+  open?: (params: OpenNotificationParams) => void;
+  close?: (key: string) => void;
+}
+```
+
+<Note>
+  The notification system requires a `notificationProvider` to be configured in your `<Refine>` component. The appearance and behavior of notifications depend on your chosen notification provider implementation.
+</Note>

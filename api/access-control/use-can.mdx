@@ -1,0 +1,288 @@
+---
+title: 'useCan'
+description: 'Hook for checking access control permissions'
+icon: 'shield-check'
+---
+
+`useCan` is a hook that uses the access control provider's `can` function with TanStack Query's `useQuery`. It enables you to check permissions for resources and actions with caching and automatic refetching capabilities.
+
+## Usage
+
+```tsx
+import { useCan } from "@refinedev/core";
+
+const { data } = useCan({
+  resource: "posts",
+  action: "edit",
+  params: { id: 1 },
+});
+
+if (data?.can) {
+  // User has permission
+}
+```
+
+## Parameters
+
+<ParamField name="resource" type="string">
+  Resource name for API data interactions. This should match a resource defined in your application.
+
+  Example: `"posts"`
+</ParamField>
+
+<ParamField name="action" type="string" required>
+  Intended action on the resource. Common actions include `"list"`, `"create"`, `"edit"`, `"show"`, and `"delete"`.
+
+  Example: `"edit"`
+</ParamField>
+
+<ParamField name="params" type="object">
+  Additional parameters associated with the resource.
+
+  <Expandable title="params properties">
+    <ResponseField name="resource" type="IResourceItem">
+      Resource object containing metadata. The `icon` property will be automatically sanitized to prevent circular dependencies in query keys.
+    </ResponseField>
+
+    <ResponseField name="id" type="BaseKey">
+      The identifier of the resource record. Can be a string or number.
+
+      Example: `1` or `"abc-123"`
+    </ResponseField>
+
+    <ResponseField name="[key: string]" type="any">
+      Any additional custom parameters your access control provider needs.
+    </ResponseField>
+  </Expandable>
+</ParamField>
+
+<ParamField name="queryOptions" type="UseQueryOptions<CanReturnType>">
+  TanStack Query's [useQuery](https://tanstack.com/query/latest/docs/framework/react/reference/useQuery) options for customizing the query behavior.
+
+  <Expandable title="queryOptions properties">
+    <ResponseField name="enabled" type="boolean">
+      Enable or disable the query. When `false`, the query will not execute.
+
+      Default: `true`
+    </ResponseField>
+
+    <ResponseField name="queryKey" type="unknown[]">
+      Custom query key to use instead of the auto-generated one.
+    </ResponseField>
+
+    <ResponseField name="queryFn" type="() => Promise<CanReturnType>">
+      Custom query function to override the default `can` function call.
+    </ResponseField>
+
+    <ResponseField name="gcTime" type="number">
+      Garbage collection time in milliseconds.
+    </ResponseField>
+
+    <ResponseField name="staleTime" type="number">
+      Time in milliseconds until the data becomes stale.
+    </ResponseField>
+  </Expandable>
+</ParamField>
+
+## Return Values
+
+Returns `UseQueryResult<CanReturnType>` from TanStack Query with the following data structure:
+
+<ResponseField name="data" type="object">
+  The access control result.
+
+  <Expandable title="data properties">
+    <ResponseField name="can" type="boolean" required>
+      Whether the user has permission to perform the action.
+
+      Example: `true`
+    </ResponseField>
+
+    <ResponseField name="reason" type="string">
+      Optional reason for the access control decision. Useful for displaying why access was denied.
+
+      Example: `"You don't have permission to edit this post"`
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+<ResponseField name="isLoading" type="boolean">
+  Whether the query is currently loading.
+</ResponseField>
+
+<ResponseField name="isFetching" type="boolean">
+  Whether the query is currently fetching.
+</ResponseField>
+
+<ResponseField name="isSuccess" type="boolean">
+  Whether the query has successfully fetched data.
+</ResponseField>
+
+<ResponseField name="isError" type="boolean">
+  Whether the query encountered an error.
+</ResponseField>
+
+<ResponseField name="error" type="Error | null">
+  The error object if the query failed.
+</ResponseField>
+
+## Examples
+
+### Basic Usage
+
+Check if the user can list posts:
+
+```tsx
+import { useCan } from "@refinedev/core";
+
+const PostsList = () => {
+  const { data } = useCan({
+    resource: "posts",
+    action: "list",
+  });
+
+  if (data?.can) {
+    return <div>You can view posts</div>;
+  }
+
+  return <div>Access denied: {data?.reason}</div>;
+};
+```
+
+### With Resource ID
+
+Check permission for a specific resource record:
+
+```tsx
+import { useCan } from "@refinedev/core";
+
+const PostEdit = ({ postId }: { postId: number }) => {
+  const { data, isLoading } = useCan({
+    resource: "posts",
+    action: "edit",
+    params: { id: postId },
+  });
+
+  if (isLoading) {
+    return <div>Checking permissions...</div>;
+  }
+
+  if (!data?.can) {
+    return <div>You cannot edit this post: {data?.reason}</div>;
+  }
+
+  return <EditForm postId={postId} />;
+};
+```
+
+### With Custom Parameters
+
+Pass additional parameters to your access control provider:
+
+```tsx
+import { useCan } from "@refinedev/core";
+
+const PostActions = ({ post }: { post: Post }) => {
+  const { data } = useCan({
+    resource: "posts",
+    action: "delete",
+    params: {
+      id: post.id,
+      resource: {
+        name: "posts",
+        meta: { label: "Posts" },
+      },
+      authorId: post.authorId,
+    },
+  });
+
+  return (
+    <div>
+      {data?.can && <button>Delete Post</button>}
+    </div>
+  );
+};
+```
+
+### Disabling the Query
+
+Conditionally enable the permission check:
+
+```tsx
+import { useCan } from "@refinedev/core";
+
+const ConditionalCheck = ({ shouldCheck }: { shouldCheck: boolean }) => {
+  const { data } = useCan({
+    resource: "posts",
+    action: "create",
+    queryOptions: {
+      enabled: shouldCheck,
+    },
+  });
+
+  // Query only runs when shouldCheck is true
+  return <div>{data?.can ? "Can create" : "Cannot create"}</div>;
+};
+```
+
+### With Custom Query Options
+
+Customize caching behavior:
+
+```tsx
+import { useCan } from "@refinedev/core";
+
+const PostPermissions = () => {
+  const { data } = useCan({
+    resource: "posts",
+    action: "edit",
+    queryOptions: {
+      gcTime: 300000, // Cache for 5 minutes
+      staleTime: 60000, // Consider fresh for 1 minute
+    },
+  });
+
+  return <div>{data?.can ? "Allowed" : "Denied"}</div>;
+};
+```
+
+### Handling Loading and Error States
+
+```tsx
+import { useCan } from "@refinedev/core";
+
+const PermissionCheck = () => {
+  const { data, isLoading, isError, error } = useCan({
+    resource: "posts",
+    action: "edit",
+    params: { id: 1 },
+  });
+
+  if (isLoading) {
+    return <div>Checking permissions...</div>;
+  }
+
+  if (isError) {
+    return <div>Error checking permissions: {error?.message}</div>;
+  }
+
+  if (data?.can) {
+    return <div>Access granted</div>;
+  }
+
+  return <div>Access denied: {data?.reason}</div>;
+};
+```
+
+## Notes
+
+- If no access control provider is configured, `useCan` returns `{ can: true }` by default
+- The hook automatically sanitizes resource icons from the `params.resource` object to prevent circular dependency issues with React Query's key serialization
+- The query is disabled (`enabled: false`) if the `can` function is undefined
+- The query will never retry on failure (`retry: false`)
+- Global query options can be set via the `accessControlProvider.options.queryOptions` configuration
+
+## See Also
+
+- [CanAccess Component](/api/access-control/can-access)
+- [Access Control Provider Guide](https://refine.dev/docs/api-reference/core/providers/accessControl-provider/)

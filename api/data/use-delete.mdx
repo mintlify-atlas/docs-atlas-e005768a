@@ -1,0 +1,407 @@
+---
+title: useDelete
+description: API reference for the useDelete data hook
+---
+
+`useDelete` is a modified version of TanStack Query's `useMutation` for delete mutations.
+
+It uses the `deleteOne` method from the `dataProvider` and supports optimistic updates, pessimistic updates, and undoable mutations.
+
+## Usage
+
+```tsx
+import { useDelete } from "@refinedev/core";
+
+const { mutate } = useDelete();
+
+mutate({
+  resource: "products",
+  id: 1,
+});
+```
+
+## Parameters
+
+Parameters are passed to the `mutate`/`mutateAsync` functions.
+
+<ParamField path="resource" type="string" required>
+  Resource name for API data interactions.
+</ParamField>
+
+<ParamField path="id" type="BaseKey" required>
+  ID of the record to delete. Can be a `string` or `number`.
+</ParamField>
+
+<ParamField path="mutationMode" type="'pessimistic' | 'optimistic' | 'undoable'">
+  Determines when mutations are executed. Defaults to the global mutation mode.
+  
+  - `pessimistic`: Deletion is applied after the server responds
+  - `optimistic`: Deletion is applied immediately, rolled back on error
+  - `undoable`: Deletion is applied immediately with an option to undo
+</ParamField>
+
+<ParamField path="undoableTimeout" type="number" default="5000">
+  Duration in milliseconds to wait before executing the mutation when `mutationMode` is `undoable`.
+</ParamField>
+
+<ParamField path="onCancel" type="(cancelMutation: () => void) => void">
+  Callback that provides a function to cancel the mutation when `mutationMode` is `undoable`.
+</ParamField>
+
+<ParamField path="meta" type="MetaQuery">
+  Meta data for the dataProvider. Can be used to pass additional parameters to data provider methods.
+</ParamField>
+
+<ParamField path="dataProviderName" type="string" default="default">
+  If there is more than one `dataProvider`, you should specify which one to use.
+</ParamField>
+
+<ParamField path="invalidates" type="Array<keyof IQueryKeys>" default="['list', 'many']">
+  Specify which queries should be invalidated after successful mutation. Options: `'list'`, `'many'`, `'detail'`, `'resourceAll'`, `'all'`.
+</ParamField>
+
+<ParamField path="values" type="TVariables">
+  Additional values to pass to the delete mutation (rarely used).
+</ParamField>
+
+<ParamField path="successNotification" type="OpenNotificationParams | false | ((data, id) => OpenNotificationParams | false)">
+  Success notification configuration. Set to `false` to disable.
+</ParamField>
+
+<ParamField path="errorNotification" type="OpenNotificationParams | false | ((error, id) => OpenNotificationParams | false)">
+  Error notification configuration. Set to `false` to disable.
+</ParamField>
+
+## Hook Options
+
+<ParamField path="mutationOptions" type="UseMutationOptions">
+  TanStack Query's `useMutation` options (excluding `mutationFn`, `onMutate`, `onSuccess`, `onError`, `onSettled`).
+</ParamField>
+
+<ParamField path="overtimeOptions" type="UseLoadingOvertimeOptionsProps">
+  Configuration for loading overtime behavior.
+</ParamField>
+
+## Return Values
+
+<ResponseField name="mutate" type="(params: DeleteParams) => void">
+  Function to trigger the mutation.
+</ResponseField>
+
+<ResponseField name="mutateAsync" type="(params: DeleteParams) => Promise<DeleteOneResponse<TData>>">
+  Async version that returns a promise.
+</ResponseField>
+
+<ResponseField name="mutation" type="UseMutationResult">
+  TanStack Query's `useMutation` return object.
+  
+  <Expandable title="common properties">
+    <ResponseField name="data" type="DeleteOneResponse<TData>">
+      The response data from the mutation
+    </ResponseField>
+    
+    <ResponseField name="isPending" type="boolean">
+      Loading state of the mutation
+    </ResponseField>
+    
+    <ResponseField name="isError" type="boolean">
+      Error state
+    </ResponseField>
+    
+    <ResponseField name="error" type="TError | null">
+      Error object if the mutation failed
+    </ResponseField>
+    
+    <ResponseField name="isSuccess" type="boolean">
+      Success state
+    </ResponseField>
+    
+    <ResponseField name="reset" type="() => void">
+      Reset the mutation state
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+<ResponseField name="overtime" type="object">
+  Loading overtime information.
+  
+  <Expandable title="properties">
+    <ResponseField name="elapsedTime" type="number">
+      Elapsed time in milliseconds
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+## Examples
+
+### Basic Usage
+
+```tsx
+import { useDelete } from "@refinedev/core";
+
+const { mutate } = useDelete();
+
+const handleDelete = (id: number) => {
+  mutate({
+    resource: "products",
+    id,
+  });
+};
+```
+
+### With Confirmation
+
+```tsx
+import { useDelete } from "@refinedev/core";
+
+const { mutate } = useDelete();
+
+const handleDelete = (id: number) => {
+  if (window.confirm("Are you sure you want to delete this product?")) {
+    mutate({
+      resource: "products",
+      id,
+    });
+  }
+};
+```
+
+### With Async/Await
+
+```tsx
+const { mutateAsync } = useDelete();
+
+const handleDelete = async (id: number) => {
+  try {
+    await mutateAsync({
+      resource: "products",
+      id,
+    });
+    console.log("Product deleted successfully");
+  } catch (error) {
+    console.error("Failed to delete:", error);
+  }
+};
+```
+
+### Optimistic Deletion
+
+```tsx
+import { useDelete } from "@refinedev/core";
+
+const { mutate } = useDelete();
+
+mutate({
+  resource: "products",
+  id: 1,
+  mutationMode: "optimistic",
+});
+// Item is removed from UI immediately, restored on error
+```
+
+### Undoable Deletion
+
+```tsx
+import { useDelete } from "@refinedev/core";
+import { notification } from "antd";
+
+const { mutate } = useDelete();
+
+const handleDelete = (id: number) => {
+  mutate({
+    resource: "products",
+    id,
+    mutationMode: "undoable",
+    undoableTimeout: 5000,
+    onCancel: (cancelMutation) => {
+      notification.open({
+        key: `delete-${id}`,
+        message: "Deleting product...",
+        description: "You have 5 seconds to undo",
+        btn: (
+          <button onClick={cancelMutation}>
+            Undo
+          </button>
+        ),
+        duration: 5,
+      });
+    },
+  });
+};
+```
+
+### With Loading State
+
+```tsx
+const { mutate, mutation } = useDelete();
+
+return (
+  <button
+    onClick={() => mutate({ resource: "products", id: 1 })}
+    disabled={mutation.isPending}
+  >
+    {mutation.isPending ? "Deleting..." : "Delete"}
+  </button>
+);
+```
+
+### With Success Callback
+
+```tsx
+import { useDelete } from "@refinedev/core";
+import { useNavigate } from "react-router-dom";
+
+const navigate = useNavigate();
+
+const { mutate } = useDelete();
+
+mutate(
+  {
+    resource: "products",
+    id: 1,
+  },
+  {
+    onSuccess: () => {
+      navigate("/products");
+    },
+  }
+);
+```
+
+### Disable Notifications
+
+```tsx
+const { mutate } = useDelete();
+
+mutate({
+  resource: "products",
+  id: 1,
+  successNotification: false,
+  errorNotification: false,
+});
+```
+
+### Custom Notifications
+
+```tsx
+const { mutate } = useDelete();
+
+mutate({
+  resource: "products",
+  id: 1,
+  successNotification: (data, id) => ({
+    message: `Product #${id} deleted`,
+    description: "Success",
+    type: "success",
+  }),
+  errorNotification: (error, id) => ({
+    message: `Failed to delete product #${id}`,
+    description: error.message,
+    type: "error",
+  }),
+});
+```
+
+### Custom Invalidation
+
+```tsx
+const { mutate } = useDelete();
+
+mutate({
+  resource: "products",
+  id: 1,
+  invalidates: ["list", "many", "detail"],
+});
+```
+
+### With Meta Data
+
+```tsx
+const { mutate } = useDelete();
+
+mutate({
+  resource: "products",
+  id: 1,
+  meta: {
+    headers: { "X-Custom-Header": "value" },
+  },
+});
+```
+
+### Soft Delete
+
+```tsx
+import { useUpdate } from "@refinedev/core";
+
+// Instead of using useDelete, use useUpdate to mark as deleted
+const { mutate: softDelete } = useUpdate();
+
+softDelete({
+  resource: "products",
+  id: 1,
+  values: {
+    deletedAt: new Date().toISOString(),
+    status: "deleted",
+  },
+});
+```
+
+## Type Parameters
+
+- `TData` - Result data type of the mutation. Extends `BaseRecord`.
+- `TError` - Custom error type that extends `HttpError`.
+- `TVariables` - Type of additional variables/payload for the mutation.
+
+## FAQ
+
+<AccordionGroup>
+  <Accordion title="What's the difference between mutation modes?">
+    - **Pessimistic**: Removes from UI only after server confirms deletion (safest)
+    - **Optimistic**: Removes from UI immediately, restores on error (best UX)
+    - **Undoable**: Removes from UI immediately with option to cancel (Gmail-style)
+  </Accordion>
+  
+  <Accordion title="How do I implement soft delete instead of hard delete?">
+    Use `useUpdate` instead of `useDelete` to mark records as deleted:
+    
+    ```tsx
+    const { mutate } = useUpdate();
+    
+    mutate({
+      resource: "products",
+      id: 1,
+      values: { deleted: true },
+    });
+    ```
+  </Accordion>
+  
+  <Accordion title="Can I pass additional data with the delete request?">
+    Yes, use the `values` parameter:
+    
+    ```tsx
+    mutate({
+      resource: "products",
+      id: 1,
+      values: {
+        reason: "Out of stock",
+      },
+    });
+    ```
+  </Accordion>
+  
+  <Accordion title="How do I show a confirmation dialog before deleting?">
+    Use Refine's `useModalForm` or wrap the mutate call:
+    
+    ```tsx
+    const handleDelete = (id: number) => {
+      if (window.confirm("Are you sure?")) {
+        mutate({ resource: "products", id });
+      }
+    };
+    ```
+  </Accordion>
+  
+  <Accordion title="What queries are invalidated by default?">
+    By default, `useDelete` invalidates `list` and `many` queries for the resource. Detail queries for the specific ID are removed from the cache.
+  </Accordion>
+</AccordionGroup>

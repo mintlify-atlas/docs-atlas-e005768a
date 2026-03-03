@@ -1,0 +1,349 @@
+---
+title: useExport
+description: Hook for exporting data to CSV or text files
+---
+
+`useExport` is a React hook that allows you to export resource data to CSV or text files. It fetches data from your data provider and generates downloadable files with customizable formatting.
+
+## Usage
+
+```tsx
+import { useExport } from "@refinedev/core";
+
+const PostList = () => {
+  const { triggerExport, isLoading } = useExport();
+
+  return (
+    <button onClick={triggerExport} disabled={isLoading}>
+      {isLoading ? "Exporting..." : "Export to CSV"}
+    </button>
+  );
+};
+```
+
+## Parameters
+
+<ParamField name="resource" type="string">
+  Resource name for API data interactions. If not provided, it will be inferred from the current route.
+</ParamField>
+
+<ParamField name="mapData" type="MapDataFn<TData, TVariables>">
+  A mapping function that runs for every record. Use this to transform data before export.
+
+  ```typescript
+  (item: TData, index?: number, items?: TData[]) => TVariables
+  ```
+</ParamField>
+
+<ParamField name="sorters" type="CrudSort[]">
+  Sort configuration for the exported data.
+</ParamField>
+
+<ParamField name="filters" type="CrudFilter[]">
+  Filter configuration to apply when fetching data for export.
+</ParamField>
+
+<ParamField name="maxItemCount" type="number">
+  Maximum number of items to export. If not set, all matching items will be exported.
+</ParamField>
+
+<ParamField name="pageSize" type="number" default="20">
+  Number of records to fetch per batch. Used for `getList` method of `DataProvider`.
+</ParamField>
+
+<ParamField name="unparseConfig" type="papaparse.UnparseConfig">
+  Configuration options for CSV generation. See [PapaParse documentation](https://www.papaparse.com/docs#unparse-config).
+</ParamField>
+
+<ParamField name="meta" type="MetaQuery">
+  Metadata to pass to the data provider.
+</ParamField>
+
+<ParamField name="dataProviderName" type="string">
+  Name of the data provider to use if you have multiple providers.
+</ParamField>
+
+<ParamField name="onError" type="(error: any) => void">
+  Callback function called when an error occurs during export.
+</ParamField>
+
+<ParamField name="download" type="boolean" default="true">
+  Whether to automatically download the file in browser environments.
+</ParamField>
+
+<ParamField name="filename" type="string">
+  Custom filename for the exported file. Defaults to `{resourceName}-{timestamp}`.
+</ParamField>
+
+<ParamField name="useTextFile" type="boolean" default="false">
+  Whether to export as a text file instead of CSV.
+</ParamField>
+
+<ParamField name="useBom" type="boolean" default="true">
+  Whether to include BOM (Byte Order Mark) in the file for proper character encoding.
+</ParamField>
+
+<ParamField name="title" type="string" default="My Generated Report">
+  Title to display at the top of the exported file (if `showTitle` is enabled).
+</ParamField>
+
+<ParamField name="showTitle" type="boolean" default="false">
+  Whether to show the title at the top of the exported file.
+</ParamField>
+
+## Return Values
+
+<ResponseField name="isLoading" type="boolean">
+  Loading state indicator. `true` while fetching and generating the export file.
+</ResponseField>
+
+<ResponseField name="triggerExport" type="() => Promise<string | undefined>">
+  Function to trigger the export process. Returns the CSV string when complete.
+</ResponseField>
+
+## Examples
+
+### Basic Export
+
+```tsx
+import { useExport } from "@refinedev/core";
+
+const PostList = () => {
+  const { triggerExport, isLoading } = useExport();
+
+  return (
+    <button onClick={triggerExport} disabled={isLoading}>
+      {isLoading ? "Exporting..." : "Export"}
+    </button>
+  );
+};
+```
+
+### Export with Filters
+
+```tsx
+import { useExport } from "@refinedev/core";
+
+const PostList = () => {
+  const { triggerExport, isLoading } = useExport({
+    filters: [
+      {
+        field: "status",
+        operator: "eq",
+        value: "published",
+      },
+    ],
+  });
+
+  return (
+    <button onClick={triggerExport}>
+      Export Published Posts
+    </button>
+  );
+};
+```
+
+### Export with Data Mapping
+
+```tsx
+import { useExport } from "@refinedev/core";
+
+const UserList = () => {
+  const { triggerExport } = useExport({
+    mapData: (item) => ({
+      Name: item.name,
+      Email: item.email,
+      "Registration Date": new Date(item.createdAt).toLocaleDateString(),
+    }),
+  });
+
+  return <button onClick={triggerExport}>Export Users</button>;
+};
+```
+
+### Export with Custom Filename
+
+```tsx
+import { useExport } from "@refinedev/core";
+
+const OrderList = () => {
+  const { triggerExport } = useExport({
+    filename: `orders-${new Date().toISOString().split('T')[0]}`,
+  });
+
+  return <button onClick={triggerExport}>Export Orders</button>;
+};
+```
+
+### Export with Sorting
+
+```tsx
+import { useExport } from "@refinedev/core";
+
+const ProductList = () => {
+  const { triggerExport } = useExport({
+    sorters: [
+      {
+        field: "price",
+        order: "desc",
+      },
+    ],
+  });
+
+  return <button onClick={triggerExport}>Export by Price</button>;
+};
+```
+
+### Export with Max Items
+
+```tsx
+import { useExport } from "@refinedev/core";
+
+const PostList = () => {
+  const { triggerExport } = useExport({
+    maxItemCount: 100,
+  });
+
+  return <button onClick={triggerExport}>Export Top 100</button>;
+};
+```
+
+### Export as Text File
+
+```tsx
+import { useExport } from "@refinedev/core";
+
+const LogList = () => {
+  const { triggerExport } = useExport({
+    useTextFile: true,
+    filename: "logs",
+    mapData: (item) => ({
+      Timestamp: item.timestamp,
+      Level: item.level,
+      Message: item.message,
+    }),
+  });
+
+  return <button onClick={triggerExport}>Export Logs</button>;
+};
+```
+
+### Export with Title
+
+```tsx
+import { useExport } from "@refinedev/core";
+
+const ReportList = () => {
+  const { triggerExport } = useExport({
+    title: "Sales Report - Q1 2024",
+    showTitle: true,
+  });
+
+  return <button onClick={triggerExport}>Export Report</button>;
+};
+```
+
+### Export with Error Handling
+
+```tsx
+import { useExport, useNotification } from "@refinedev/core";
+
+const DataList = () => {
+  const { open } = useNotification();
+  const { triggerExport, isLoading } = useExport({
+    onError: (error) => {
+      open?.({
+        type: "error",
+        message: "Export Failed",
+        description: error.message,
+      });
+    },
+  });
+
+  return (
+    <button onClick={triggerExport} disabled={isLoading}>
+      Export
+    </button>
+  );
+};
+```
+
+### Advanced Export with Custom CSV Configuration
+
+```tsx
+import { useExport } from "@refinedev/core";
+
+const DataList = () => {
+  const { triggerExport } = useExport({
+    unparseConfig: {
+      quotes: true,
+      quoteChar: '"',
+      delimiter: ";",
+      header: true,
+      newline: "\r\n",
+    },
+    mapData: (item) => ({
+      ID: item.id,
+      Name: item.name,
+      Description: item.description,
+      Price: `$${item.price.toFixed(2)}`,
+    }),
+  });
+
+  return <button onClick={triggerExport}>Export CSV</button>;
+};
+```
+
+### Programmatic Export
+
+```tsx
+import { useExport } from "@refinedev/core";
+import { useEffect } from "react";
+
+const AutoExport = () => {
+  const { triggerExport } = useExport({
+    download: false,
+  });
+
+  useEffect(() => {
+    const exportData = async () => {
+      const csvString = await triggerExport();
+      // Send to server or process further
+      console.log(csvString);
+    };
+
+    exportData();
+  }, []);
+
+  return null;
+};
+```
+
+## API Reference
+
+Type definitions:
+
+```typescript
+export type MapDataFn<TItem, TVariables> = (
+  item: TItem,
+  index?: number,
+  items?: TItem[],
+) => TVariables;
+
+type UseExportReturnType = {
+  isLoading: boolean;
+  triggerExport: () => Promise<string | undefined>;
+};
+```
+
+<Note>
+  The export process fetches data in batches using the `getList` method of your data provider. Large exports may take some time depending on your `pageSize` and total record count.
+</Note>
+
+<Tip>
+  Use the `mapData` function to format your data, select specific fields, or transform values before export. This is especially useful for formatting dates, numbers, or combining multiple fields.
+</Tip>
+
+<Warning>
+  Setting `maxItemCount` to a very large number may cause performance issues or browser memory problems. Consider implementing pagination or server-side export for very large datasets.
+</Warning>

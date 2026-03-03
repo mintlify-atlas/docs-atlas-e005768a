@@ -1,0 +1,208 @@
+---
+title: UI Integrations Overview
+description: Explore Refine's UI framework integrations and build powerful admin panels with your preferred design system.
+---
+
+Refine provides seamless integrations with popular UI frameworks and design systems, allowing you to build production-ready admin panels, dashboards, and internal tools with minimal effort.
+
+## Available UI Integrations
+
+Refine supports multiple UI frameworks out of the box:
+
+<CardGroup cols={2}>
+  <Card title="Ant Design" icon="ant-design" href="/ui/ant-design">
+    Enterprise-level UI components with a complete design system
+  </Card>
+  <Card title="Material UI" icon="material-ui" href="/ui/material-ui">
+    Google's Material Design implementation for React
+  </Card>
+  <Card title="Mantine" icon="shield" href="/ui/mantine">
+    Modern and fully featured React component library
+  </Card>
+  <Card title="Chakra UI" icon="chakra-ui" href="/ui/chakra-ui">
+    Simple, modular and accessible component library
+  </Card>
+</CardGroup>
+
+## Headless Support
+
+Prefer to build your own UI? Refine's headless core provides all the logic without any UI constraints.
+
+<Card title="Headless/Custom UI" icon="code" href="/ui/headless">
+  Build completely custom interfaces with Refine's headless hooks
+</Card>
+
+## Architecture
+
+Refine's UI integrations follow a consistent architecture:
+
+```tsx
+import { Refine } from "@refinedev/core";
+import { ThemedLayout, RefineThemes } from "@refinedev/[ui-framework]";
+import { ThemeProvider } from "[ui-framework]";
+
+function App() {
+  return (
+    <ThemeProvider theme={RefineThemes.Blue}>
+      <Refine
+        dataProvider={dataProvider}
+        resources={[
+          {
+            name: "products",
+            list: "/products",
+            create: "/products/create",
+            edit: "/products/edit/:id",
+            show: "/products/show/:id",
+          },
+        ]}
+      >
+        <ThemedLayout>
+          {/* Your pages here */}
+        </ThemedLayout>
+      </Refine>
+    </ThemeProvider>
+  );
+}
+```
+
+## Core Features
+
+All UI integrations provide:
+
+### Layout Components
+
+- **ThemedLayout**: Pre-built responsive layout with sidebar and header
+- **Sider**: Collapsible sidebar with navigation menu
+- **Header**: Top navigation bar with user menu and notifications
+- **Breadcrumb**: Automatic breadcrumb navigation
+
+### CRUD Components
+
+- **List**: Data grid pages with filtering, sorting, and pagination
+- **Create**: Forms for creating new records
+- **Edit**: Forms for editing existing records
+- **Show**: Read-only detail views
+
+### Field Components
+
+- **TextField**: Display text values
+- **NumberField**: Formatted number display
+- **DateField**: Formatted date/time display
+- **BooleanField**: Checkmarks and icons for boolean values
+- **EmailField**: Clickable email links
+- **UrlField**: Clickable URL links
+- **ImageField**: Image previews
+- **FileField**: File download links
+- **TagField**: Colored tags
+- **MarkdownField**: Rendered markdown content
+
+### Button Components
+
+- **CreateButton**: Navigate to create page
+- **EditButton**: Navigate to edit page
+- **ShowButton**: Navigate to show page
+- **DeleteButton**: Delete records with confirmation
+- **ListButton**: Navigate to list page
+- **RefreshButton**: Reload current data
+- **SaveButton**: Submit forms
+- **CloneButton**: Duplicate records
+- **ExportButton**: Export data to CSV/Excel
+- **ImportButton**: Bulk import data
+
+## Choosing a UI Framework
+
+<Tabs>
+  <Tab title="Ant Design">
+    **Best for:**
+    - Enterprise applications
+    - Complex admin panels
+    - Teams familiar with Ant Design
+    - Rich data tables and forms
+
+    **Key Features:**
+    - 50+ high-quality components
+    - Comprehensive design system
+    - Excellent TypeScript support
+    - Pro Layout for advanced layouts
+  </Tab>
+  <Tab title="Material UI">
+    **Best for:**
+    - Google Material Design lovers
+    - Modern web applications
+    - Teams familiar with MUI ecosystem
+    - Apps requiring extensive customization
+
+    **Key Features:**
+    - Material Design 3 support
+    - Powerful theming system
+    - Data Grid integration
+    - Large community and ecosystem
+  </Tab>
+  <Tab title="Mantine">
+    **Best for:**
+    - Modern design aesthetics
+    - Developer experience focused teams
+    - Apps requiring dark mode
+    - Smaller bundle sizes
+
+    **Key Features:**
+    - 100+ responsive components
+    - Built-in dark theme
+    - Excellent documentation
+    - TypeScript first
+  </Tab>
+  <Tab title="Chakra UI">
+    **Best for:**
+    - Accessibility-focused applications
+    - Simple and clean designs
+    - Rapid prototyping
+    - Composable component systems
+
+    **Key Features:**
+    - Accessible by default
+    - Style props for rapid styling
+    - Flexible theming
+    - Smaller learning curve
+  </Tab>
+  <Tab title="Headless">
+    **Best for:**
+    - Complete design freedom
+    - Existing design systems
+    - Custom requirements
+    - Learning Refine internals
+
+    **Key Features:**
+    - No UI dependencies
+    - Full control over markup
+    - Use any UI library or custom CSS
+    - Minimal bundle size
+  </Tab>
+</Tabs>
+
+## Migration Between UI Frameworks
+
+Refine's consistent API makes switching between UI frameworks straightforward:
+
+1. Update package dependencies
+2. Replace UI-specific imports
+3. Adjust component props (most are identical)
+4. Update theme configuration
+
+The core logic, hooks, and data flow remain unchanged.
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="Quick Start" icon="rocket" href="/getting-started/quickstart">
+    Get started with Refine in minutes
+  </Card>
+  <Card title="Layout Components" icon="layout" href="/ui/components/layout">
+    Learn about layout components
+  </Card>
+  <Card title="CRUD Components" icon="table" href="/ui/components/crud">
+    Build CRUD interfaces
+  </Card>
+  <Card title="Examples" icon="code" href="/examples">
+    Explore example applications
+  </Card>
+</CardGroup>

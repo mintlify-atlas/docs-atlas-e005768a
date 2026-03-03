@@ -1,0 +1,365 @@
+---
+title: start
+description: Start the production server
+---
+
+The `start` command runs your built Refine application in production mode.
+
+## Usage
+
+```bash
+refine start [options] [args...]
+```
+
+<Note>
+Before running `start`, you must first build your application with `refine build`.
+</Note>
+
+## Options
+
+<ParamField path="-p, --platform <platform>" type="string">
+  Specify the platform to run the start command on. The CLI auto-detects your project type, but you can override it.
+  
+  **Choices:** `vite`, `nextjs`, `remix`, `remix-spa`, `remix-vite`, `craco`
+  
+  ```bash
+  refine start --platform nextjs
+  ```
+</ParamField>
+
+<ParamField path="args..." type="string[]">
+  Additional arguments passed directly to the underlying server
+  
+  ```bash
+  refine start --port 8080
+  ```
+</ParamField>
+
+## How It Works
+
+The `start` command:
+
+1. Detects your project type (Vite, Next.js, Remix, etc.)
+2. Runs the appropriate production server command
+3. Serves the built application from the output directory
+
+### Platform-Specific Commands
+
+The CLI runs these commands based on your project type:
+
+- **Vite:** `vite preview`
+- **Next.js:** `next start`
+- **Remix:** `remix-serve build`
+- **Remix SPA:** `vite preview`
+
+## Examples
+
+### Basic Usage
+
+Build and start your application:
+
+```bash
+refine build
+refine start
+```
+
+```bash Output (Next.js)
+▲ Next.js 14.0.0
+- Local:        http://localhost:3000
+- Network:      http://192.168.1.100:3000
+
+✓ Ready in 1.2s
+```
+
+```bash Output (Vite)
+  ➜  Local:   http://localhost:4173/
+  ➜  Network: http://192.168.1.100:4173/
+```
+
+### Custom Port
+
+Start on a specific port:
+
+```bash
+refine start --port 8080
+```
+
+```bash Output
+  ➜  Local:   http://localhost:8080/
+  ➜  Network: http://192.168.1.100:8080/
+```
+
+### Expose to Network
+
+Make the server accessible on your local network:
+
+```bash
+refine start --host 0.0.0.0
+```
+
+### Override Platform
+
+Force a specific platform:
+
+```bash
+refine start --platform nextjs
+```
+
+## Production Checklist
+
+Before running in production:
+
+- [ ] Build your application: `refine build`
+- [ ] Set environment variables
+- [ ] Configure your reverse proxy (nginx, Apache)
+- [ ] Set up SSL/TLS certificates
+- [ ] Configure monitoring and logging
+- [ ] Test all functionality
+
+## Environment Variables
+
+Set production environment variables:
+
+```bash
+NODE_ENV=production PORT=8080 refine start
+```
+
+For different platforms:
+
+### Vite
+
+```bash .env.production
+VITE_API_URL=https://api.production.com
+VITE_APP_TITLE=My Production App
+```
+
+### Next.js
+
+```bash .env.production
+NEXT_PUBLIC_API_URL=https://api.production.com
+DATABASE_URL=postgresql://...
+```
+
+## Package Manager Scripts
+
+Add to your `package.json`:
+
+```json package.json
+{
+  "scripts": {
+    "dev": "refine dev",
+    "build": "refine build",
+    "start": "refine start",
+    "start:prod": "NODE_ENV=production refine start --port 8080"
+  }
+}
+```
+
+Run with:
+
+<CodeGroup>
+
+```bash npm
+npm start
+```
+
+```bash yarn
+yarn start
+```
+
+```bash pnpm
+pnpm start
+```
+
+</CodeGroup>
+
+## Deployment
+
+### Using PM2
+
+Keep your app running with PM2:
+
+```bash
+npm install -g pm2
+pm2 start "refine start" --name "refine-app"
+```
+
+```bash
+pm2 status
+pm2 logs refine-app
+pm2 restart refine-app
+```
+
+### Using Docker
+
+Create a Dockerfile:
+
+```dockerfile Dockerfile
+FROM node:20-alpine AS builder
+WORKDIR /app
+COPY package*.json ./
+RUN npm ci
+COPY . .
+RUN npm run build
+
+FROM node:20-alpine AS runner
+WORKDIR /app
+COPY --from=builder /app/dist ./dist
+COPY --from=builder /app/package*.json ./
+RUN npm ci --only=production
+EXPOSE 4173
+CMD ["npx", "refine", "start"]
+```
+
+Build and run:
+
+```bash
+docker build -t refine-app .
+docker run -p 4173:4173 refine-app
+```
+
+### Using systemd
+
+Create a systemd service:
+
+```ini /etc/systemd/system/refine-app.service
+[Unit]
+Description=Refine Application
+After=network.target
+
+[Service]
+Type=simple
+User=www-data
+WorkingDirectory=/var/www/refine-app
+ExecStart=/usr/bin/npm start
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target
+```
+
+Enable and start:
+
+```bash
+sudo systemctl enable refine-app
+sudo systemctl start refine-app
+sudo systemctl status refine-app
+```
+
+## Reverse Proxy Configuration
+
+### nginx
+
+```nginx /etc/nginx/sites-available/refine-app
+server {
+    listen 80;
+    server_name example.com;
+
+    location / {
+        proxy_pass http://localhost:4173;
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection 'upgrade';
+        proxy_set_header Host $host;
+        proxy_cache_bypass $http_upgrade;
+    }
+}
+```
+
+### Apache
+
+```apache /etc/apache2/sites-available/refine-app.conf
+<VirtualHost *:80>
+    ServerName example.com
+    
+    ProxyPreserveHost On
+    ProxyPass / http://localhost:4173/
+    ProxyPassReverse / http://localhost:4173/
+</VirtualHost>
+```
+
+## Platform-Specific Notes
+
+### Vite
+
+- Uses `vite preview` to serve the built files
+- Serves from `dist/` directory
+- Not intended for production use - use a proper static file server or CDN
+
+### Next.js
+
+- Runs a Node.js server for SSR and API routes
+- Requires Node.js runtime in production
+- Can use standalone output for smaller deployments
+
+### Remix
+
+- Uses `remix-serve` for full-stack Remix apps
+- Can deploy to edge runtimes (Cloudflare Workers, etc.)
+- SPA mode uses Vite preview
+
+## Monitoring
+
+### Health Checks
+
+Create a health check endpoint:
+
+```ts src/pages/health.tsx
+export default function Health() {
+  return new Response('OK', { status: 200 })
+}
+```
+
+Check from your monitoring tool:
+
+```bash
+curl http://localhost:4173/health
+```
+
+### Logging
+
+Capture logs for monitoring:
+
+```bash
+refine start 2>&1 | tee -a logs/app.log
+```
+
+## Troubleshooting
+
+### Port Already in Use
+
+Change the port:
+
+```bash
+refine start --port 8080
+```
+
+### Build Directory Not Found
+
+Ensure you've built the app first:
+
+```bash
+refine build
+refine start
+```
+
+### Environment Variables Not Loading
+
+Check your `.env.production` file and ensure variables are prefixed correctly:
+
+- Vite: `VITE_*`
+- Next.js: `NEXT_PUBLIC_*` for client-side
+
+### High Memory Usage
+
+For Next.js, reduce memory usage:
+
+```bash
+NODE_OPTIONS="--max-old-space-size=512" refine start
+```
+
+## Next Steps
+
+- [Deploy to production](https://refine.dev/docs/guides/deployment)
+- [Configure monitoring](https://refine.dev/docs/guides/monitoring)
+- [Optimize performance](https://refine.dev/docs/guides/performance)

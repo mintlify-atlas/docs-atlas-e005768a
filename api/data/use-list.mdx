@@ -1,0 +1,374 @@
+---
+title: useList
+description: API reference for the useList data hook
+---
+
+`useList` is a modified version of TanStack Query's `useQuery` for retrieving items from a resource with pagination, sorting, and filtering.
+
+It uses the `getList` method from the `dataProvider`.
+
+## Usage
+
+```tsx
+import { useList } from "@refinedev/core";
+
+interface IProduct {
+  id: number;
+  name: string;
+  price: number;
+  category: string;
+}
+
+const productList = useList<IProduct>({
+  resource: "products",
+  pagination: {
+    current: 1,
+    pageSize: 10,
+  },
+  sorters: [
+    {
+      field: "createdAt",
+      order: "desc",
+    },
+  ],
+  filters: [
+    {
+      field: "category",
+      operator: "eq",
+      value: "electronics",
+    },
+  ],
+});
+```
+
+## Parameters
+
+<ParamField path="resource" type="string">
+  Resource name for API data interactions. If not provided, it will be inferred from the route.
+</ParamField>
+
+<ParamField path="pagination" type="Pagination">
+  Pagination configuration for the query.
+  
+  <Expandable title="properties">
+    <ParamField path="currentPage" type="number" default="1">
+      Initial page index
+    </ParamField>
+    
+    <ParamField path="pageSize" type="number" default="10">
+      Initial number of items per page
+    </ParamField>
+    
+    <ParamField path="mode" type="'client' | 'server' | 'off'" default="'server'">
+      Whether to use server side pagination or not
+    </ParamField>
+  </Expandable>
+</ParamField>
+
+<ParamField path="sorters" type="CrudSort[]">
+  Sorter parameters for ordering results.
+  
+  <Expandable title="CrudSort properties">
+    <ParamField path="field" type="string" required>
+      Field name to sort by
+    </ParamField>
+    
+    <ParamField path="order" type="'asc' | 'desc'" required>
+      Sort order
+    </ParamField>
+  </Expandable>
+</ParamField>
+
+<ParamField path="filters" type="CrudFilter[]">
+  Filter parameters for narrowing down results.
+  
+  <Expandable title="LogicalFilter properties">
+    <ParamField path="field" type="string" required>
+      Field name to filter
+    </ParamField>
+    
+    <ParamField path="operator" type="CrudOperators" required>
+      Filter operator: `eq`, `ne`, `lt`, `gt`, `lte`, `gte`, `in`, `nin`, `contains`, `ncontains`, `containss`, `ncontainss`, `between`, `nbetween`, `null`, `nnull`, `startswith`, `nstartswith`, `endswith`, `nendswith`, etc.
+    </ParamField>
+    
+    <ParamField path="value" type="any" required>
+      Value to filter by
+    </ParamField>
+  </Expandable>
+</ParamField>
+
+<ParamField path="meta" type="MetaQuery">
+  Meta data for the dataProvider. Can be used to pass additional parameters to data provider methods.
+</ParamField>
+
+<ParamField path="dataProviderName" type="string">
+  If there is more than one `dataProvider`, you should specify which one to use.
+</ParamField>
+
+<ParamField path="queryOptions" type="UseQueryOptions">
+  TanStack Query's `useQuery` options.
+  
+  <Expandable title="common options">
+    <ParamField path="enabled" type="boolean">
+      Enable/disable the query
+    </ParamField>
+    
+    <ParamField path="refetchOnWindowFocus" type="boolean">
+      Refetch on window focus
+    </ParamField>
+    
+    <ParamField path="staleTime" type="number">
+      Time in milliseconds after data is considered stale
+    </ParamField>
+    
+    <ParamField path="select" type="(data: GetListResponse<TQueryFnData>) => GetListResponse<TData>">
+      Transform the data returned by the query
+    </ParamField>
+  </Expandable>
+</ParamField>
+
+<ParamField path="successNotification" type="OpenNotificationParams | false | ((data, params) => OpenNotificationParams | false)">
+  Success notification configuration. Set to `false` to disable.
+</ParamField>
+
+<ParamField path="errorNotification" type="OpenNotificationParams | false | ((error, params) => OpenNotificationParams | false)">
+  Error notification configuration. Set to `false` to disable.
+</ParamField>
+
+<ParamField path="liveMode" type="'auto' | 'manual' | 'off'">
+  Live/Realtime mode configuration.
+</ParamField>
+
+<ParamField path="onLiveEvent" type="(event) => void">
+  Callback to handle live events.
+</ParamField>
+
+<ParamField path="liveParams" type="object">
+  Additional parameters for live queries.
+</ParamField>
+
+<ParamField path="overtimeOptions" type="UseLoadingOvertimeOptionsProps">
+  Configuration for loading overtime behavior.
+</ParamField>
+
+## Return Values
+
+<ResponseField name="result" type="object">
+  Simplified result object.
+  
+  <Expandable title="properties">
+    <ResponseField name="data" type="TData[]">
+      Array of records
+    </ResponseField>
+    
+    <ResponseField name="total" type="number | undefined">
+      Total count of records (for pagination)
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+<ResponseField name="query" type="QueryObserverResult">
+  TanStack Query's `useQuery` return object.
+  
+  <Expandable title="common properties">
+    <ResponseField name="data" type="GetListResponse<TData>">
+      Full response data including metadata
+    </ResponseField>
+    
+    <ResponseField name="isLoading" type="boolean">
+      Loading state (true on initial load)
+    </ResponseField>
+    
+    <ResponseField name="isFetching" type="boolean">
+      Fetching state (true on any fetch including refetch)
+    </ResponseField>
+    
+    <ResponseField name="isError" type="boolean">
+      Error state
+    </ResponseField>
+    
+    <ResponseField name="error" type="TError | null">
+      Error object if the query failed
+    </ResponseField>
+    
+    <ResponseField name="refetch" type="() => Promise<QueryObserverResult>">
+      Function to manually refetch
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+<ResponseField name="overtime" type="object">
+  Loading overtime information.
+  
+  <Expandable title="properties">
+    <ResponseField name="elapsedTime" type="number">
+      Elapsed time in milliseconds
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+## Examples
+
+### Basic Usage
+
+```tsx
+import { useList } from "@refinedev/core";
+
+const { result, query } = useList({
+  resource: "posts",
+});
+
+const posts = result.data;
+const total = result.total;
+```
+
+### With Pagination
+
+```tsx
+const { result } = useList({
+  resource: "posts",
+  pagination: {
+    currentPage: 2,
+    pageSize: 20,
+  },
+});
+```
+
+### With Sorting
+
+```tsx
+const { result } = useList({
+  resource: "posts",
+  sorters: [
+    {
+      field: "createdAt",
+      order: "desc",
+    },
+    {
+      field: "title",
+      order: "asc",
+    },
+  ],
+});
+```
+
+### With Filters
+
+```tsx
+const { result } = useList({
+  resource: "posts",
+  filters: [
+    {
+      field: "status",
+      operator: "eq",
+      value: "published",
+    },
+    {
+      field: "category.id",
+      operator: "in",
+      value: [1, 2, 3],
+    },
+  ],
+});
+```
+
+### With Complex Filters (OR/AND)
+
+```tsx
+const { result } = useList({
+  resource: "posts",
+  filters: [
+    {
+      operator: "or",
+      value: [
+        {
+          field: "status",
+          operator: "eq",
+          value: "published",
+        },
+        {
+          field: "status",
+          operator: "eq",
+          value: "draft",
+        },
+      ],
+    },
+  ],
+});
+```
+
+### Client-Side Pagination
+
+```tsx
+const { result } = useList({
+  resource: "posts",
+  pagination: {
+    mode: "client",
+    currentPage: 1,
+    pageSize: 10,
+  },
+});
+```
+
+### With Query Options
+
+```tsx
+const { result } = useList({
+  resource: "posts",
+  queryOptions: {
+    enabled: true,
+    staleTime: 5 * 60 * 1000, // 5 minutes
+    select: (data) => ({
+      ...data,
+      data: data.data.map((post) => ({
+        ...post,
+        title: post.title.toUpperCase(),
+      })),
+    }),
+  },
+});
+```
+
+## Type Parameters
+
+- `TQueryFnData` - Result data type returned by the query function. Extends `BaseRecord`.
+- `TError` - Custom error type that extends `HttpError`.
+- `TData` - Result data type returned by the `select` function. Extends `BaseRecord`. Defaults to `TQueryFnData`.
+
+## FAQ
+
+<AccordionGroup>
+  <Accordion title="How do I disable the query?">
+    Use the `queryOptions.enabled` parameter:
+    
+    ```tsx
+    const { result } = useList({
+      resource: "posts",
+      queryOptions: {
+        enabled: false,
+      },
+    });
+    ```
+  </Accordion>
+  
+  <Accordion title="How do I transform the data?">
+    Use the `queryOptions.select` parameter:
+    
+    ```tsx
+    const { result } = useList({
+      resource: "posts",
+      queryOptions: {
+        select: (data) => ({
+          ...data,
+          data: data.data.filter(post => post.status === 'published'),
+        }),
+      },
+    });
+    ```
+  </Accordion>
+  
+  <Accordion title="What's the difference between isLoading and isFetching?">
+    - `isLoading` is `true` only on the initial load (when there's no cached data)
+    - `isFetching` is `true` whenever data is being fetched, including refetches
+  </Accordion>
+</AccordionGroup>

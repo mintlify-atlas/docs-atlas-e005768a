@@ -1,0 +1,168 @@
+---
+title: CLI Installation
+description: How to install and set up the Refine CLI
+---
+
+The Refine CLI is available as an npm package and can be installed globally or used directly with npx.
+
+## Prerequisites
+
+Before installing the Refine CLI, ensure you have:
+
+- **Node.js** version 20 or higher
+- A package manager: **npm**, **yarn**, or **pnpm**
+
+### Check Node Version
+
+```bash
+node --version
+```
+
+If you need to update Node.js, download the latest version from [nodejs.org](https://nodejs.org/).
+
+## Global Installation
+
+Install the CLI globally to use it across all your projects:
+
+<CodeGroup>
+
+```bash npm
+npm install -g @refinedev/cli
+```
+
+```bash yarn
+yarn global add @refinedev/cli
+```
+
+```bash pnpm
+pnpm add -g @refinedev/cli
+```
+
+</CodeGroup>
+
+Verify the installation:
+
+```bash
+refine --version
+```
+
+```bash Output
+@refinedev/cli@2.16.51
+```
+
+## Using with npx
+
+Run CLI commands without global installation:
+
+```bash
+npx @refinedev/cli [command]
+```
+
+This is useful for:
+- Trying out the CLI without installing
+- Running one-off commands
+- Ensuring you're using the latest version
+
+## Project Installation
+
+The CLI is automatically included as a dev dependency when you create a new Refine project:
+
+```json package.json
+{
+  "devDependencies": {
+    "@refinedev/cli": "^2.16.51"
+  }
+}
+```
+
+Use it via npm scripts:
+
+```json package.json
+{
+  "scripts": {
+    "dev": "refine dev",
+    "build": "refine build",
+    "start": "refine start"
+  }
+}
+```
+
+## Updating the CLI
+
+Update to the latest version:
+
+<CodeGroup>
+
+```bash npm
+npm update -g @refinedev/cli
+```
+
+```bash yarn
+yarn global upgrade @refinedev/cli
+```
+
+```bash pnpm
+pnpm update -g @refinedev/cli
+```
+
+</CodeGroup>
+
+## Uninstalling
+
+Remove the global installation:
+
+<CodeGroup>
+
+```bash npm
+npm uninstall -g @refinedev/cli
+```
+
+```bash yarn
+yarn global remove @refinedev/cli
+```
+
+```bash pnpm
+pnpm remove -g @refinedev/cli
+```
+
+</CodeGroup>
+
+## Troubleshooting
+
+### Command Not Found
+
+If `refine` command is not found after global installation:
+
+1. Check if the global bin directory is in your PATH:
+   ```bash
+   npm config get prefix
+   ```
+
+2. Add it to your PATH in `~/.bashrc` or `~/.zshrc`:
+   ```bash
+   export PATH="$(npm config get prefix)/bin:$PATH"
+   ```
+
+### Permission Errors
+
+If you encounter permission errors on Linux/macOS:
+
+```bash
+sudo npm install -g @refinedev/cli
+```
+
+Or configure npm to use a different directory:
+
+```bash
+mkdir ~/.npm-global
+npm config set prefix '~/.npm-global'
+export PATH=~/.npm-global/bin:$PATH
+```
+
+## Next Steps
+
+Now that you have the CLI installed:
+
+- [Create your first project](/cli/create)
+- [Learn about available commands](/cli/overview)
+- [Start the development server](/cli/dev)

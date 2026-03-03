@@ -1,0 +1,414 @@
+---
+title: useUpdate
+description: API reference for the useUpdate data hook
+---
+
+`useUpdate` is a modified version of TanStack Query's `useMutation` for update mutations.
+
+It uses the `update` method from the `dataProvider` and supports optimistic updates, pessimistic updates, and undoable mutations.
+
+## Usage
+
+```tsx
+import { useUpdate } from "@refinedev/core";
+
+interface IProduct {
+  id: number;
+  name: string;
+  price: number;
+}
+
+const { mutate } = useUpdate<IProduct>();
+
+mutate({
+  resource: "products",
+  id: 1,
+  values: {
+    name: "Updated Product",
+    price: 149.99,
+  },
+});
+```
+
+## Parameters
+
+You can pass parameters either to the hook or to the `mutate`/`mutateAsync` functions. Parameters passed to the mutation functions override those passed to the hook.
+
+<ParamField path="resource" type="string">
+  Resource name for API data interactions.
+</ParamField>
+
+<ParamField path="id" type="BaseKey" required>
+  ID of the record to update. Can be a `string` or `number`.
+</ParamField>
+
+<ParamField path="values" type="TVariables" required>
+  Values for the mutation function - the data to update.
+</ParamField>
+
+<ParamField path="mutationMode" type="'pessimistic' | 'optimistic' | 'undoable'">
+  Determines when mutations are executed. Defaults to the global mutation mode.
+  
+  - `pessimistic`: Updates are applied after the server responds
+  - `optimistic`: Updates are applied immediately, rolled back on error
+  - `undoable`: Updates are applied immediately with an option to undo
+</ParamField>
+
+<ParamField path="undoableTimeout" type="number" default="5000">
+  Duration in milliseconds to wait before executing the mutation when `mutationMode` is `undoable`.
+</ParamField>
+
+<ParamField path="onCancel" type="(cancelMutation: () => void) => void">
+  Callback that provides a function to cancel the mutation when `mutationMode` is `undoable`.
+</ParamField>
+
+<ParamField path="meta" type="MetaQuery">
+  Meta data for the dataProvider. Can be used to pass additional parameters to data provider methods.
+</ParamField>
+
+<ParamField path="dataProviderName" type="string" default="default">
+  If there is more than one `dataProvider`, you should specify which one to use.
+</ParamField>
+
+<ParamField path="invalidates" type="Array<keyof IQueryKeys>" default="['list', 'many', 'detail']">
+  Specify which queries should be invalidated after successful mutation. Options: `'list'`, `'many'`, `'detail'`, `'resourceAll'`, `'all'`.
+</ParamField>
+
+<ParamField path="optimisticUpdateMap" type="OptimisticUpdateMapType">
+  Customize optimistic update logic for different query types.
+  
+  <Expandable title="properties">
+    <ParamField path="list" type="boolean | ((previous, values, id) => GetListResponse | null)" default="true">
+      Enable/customize optimistic updates for list queries
+    </ParamField>
+    
+    <ParamField path="many" type="boolean | ((previous, values, id) => GetManyResponse | null)" default="true">
+      Enable/customize optimistic updates for many queries
+    </ParamField>
+    
+    <ParamField path="detail" type="boolean | ((previous, values, id) => GetOneResponse | null)" default="true">
+      Enable/customize optimistic updates for detail queries
+    </ParamField>
+  </Expandable>
+</ParamField>
+
+<ParamField path="successNotification" type="OpenNotificationParams | false | ((data, params) => OpenNotificationParams | false)">
+  Success notification configuration. Set to `false` to disable.
+</ParamField>
+
+<ParamField path="errorNotification" type="OpenNotificationParams | false | ((error, params) => OpenNotificationParams | false)">
+  Error notification configuration. Set to `false` to disable.
+</ParamField>
+
+<ParamField path="mutationOptions" type="UseMutationOptions">
+  TanStack Query's `useMutation` options (excluding `onMutate`).
+  
+  <Expandable title="common options">
+    <ParamField path="onSuccess" type="(data, variables, context) => void">
+      Callback function called on successful mutation
+    </ParamField>
+    
+    <ParamField path="onError" type="(error, variables, context) => void">
+      Callback function called on failed mutation
+    </ParamField>
+    
+    <ParamField path="onSettled" type="(data, error, variables, context) => void">
+      Callback function called after mutation completes (success or error)
+    </ParamField>
+  </Expandable>
+</ParamField>
+
+<ParamField path="overtimeOptions" type="UseLoadingOvertimeOptionsProps">
+  Configuration for loading overtime behavior.
+</ParamField>
+
+## Return Values
+
+<ResponseField name="mutate" type="(params?: UpdateParams) => void">
+  Function to trigger the mutation.
+</ResponseField>
+
+<ResponseField name="mutateAsync" type="(params?: UpdateParams) => Promise<UpdateResponse<TData>>">
+  Async version that returns a promise.
+</ResponseField>
+
+<ResponseField name="mutation" type="UseMutationResult">
+  TanStack Query's `useMutation` return object.
+  
+  <Expandable title="common properties">
+    <ResponseField name="data" type="UpdateResponse<TData>">
+      The response data from the mutation
+    </ResponseField>
+    
+    <ResponseField name="isPending" type="boolean">
+      Loading state of the mutation
+    </ResponseField>
+    
+    <ResponseField name="isError" type="boolean">
+      Error state
+    </ResponseField>
+    
+    <ResponseField name="error" type="TError | null">
+      Error object if the mutation failed
+    </ResponseField>
+    
+    <ResponseField name="isSuccess" type="boolean">
+      Success state
+    </ResponseField>
+    
+    <ResponseField name="reset" type="() => void">
+      Reset the mutation state
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+<ResponseField name="overtime" type="object">
+  Loading overtime information.
+  
+  <Expandable title="properties">
+    <ResponseField name="elapsedTime" type="number">
+      Elapsed time in milliseconds
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+## Examples
+
+### Basic Usage
+
+```tsx
+import { useUpdate } from "@refinedev/core";
+
+const { mutate } = useUpdate();
+
+const handleUpdate = (id: number, values: Partial<IProduct>) => {
+  mutate({
+    resource: "products",
+    id,
+    values,
+  });
+};
+```
+
+### With Async/Await
+
+```tsx
+const { mutateAsync } = useUpdate();
+
+const handleUpdate = async (id: number, values: Partial<IProduct>) => {
+  try {
+    const result = await mutateAsync({
+      resource: "products",
+      id,
+      values,
+    });
+    console.log("Updated product:", result.data);
+  } catch (error) {
+    console.error("Failed to update:", error);
+  }
+};
+```
+
+### Optimistic Updates
+
+```tsx
+const { mutate } = useUpdate({
+  mutationMode: "optimistic",
+});
+
+mutate({
+  resource: "products",
+  id: 1,
+  values: { name: "Updated Name" },
+});
+// UI updates immediately, reverts on error
+```
+
+### Undoable Updates
+
+```tsx
+const { mutate } = useUpdate({
+  mutationMode: "undoable",
+  undoableTimeout: 5000, // Wait 5 seconds before executing
+});
+
+mutate({
+  resource: "products",
+  id: 1,
+  values: { name: "Updated Name" },
+  onCancel: (cancelMutation) => {
+    // Show undo button
+    showUndoButton(() => {
+      cancelMutation();
+    });
+  },
+});
+```
+
+### Pessimistic Updates (Default)
+
+```tsx
+const { mutate } = useUpdate({
+  mutationMode: "pessimistic",
+});
+
+mutate({
+  resource: "products",
+  id: 1,
+  values: { name: "Updated Name" },
+});
+// UI updates only after server confirms
+```
+
+### Custom Optimistic Update Logic
+
+```tsx
+const { mutate } = useUpdate({
+  mutationMode: "optimistic",
+  optimisticUpdateMap: {
+    list: (previous, values, id) => {
+      if (!previous) return null;
+      
+      return {
+        ...previous,
+        data: previous.data.map((item) =>
+          item.id === id ? { ...item, ...values } : item
+        ),
+      };
+    },
+    detail: true, // Use default behavior
+    many: false, // Disable optimistic updates for many queries
+  },
+});
+```
+
+### With Callbacks
+
+```tsx
+const { mutate } = useUpdate({
+  mutationOptions: {
+    onSuccess: (data) => {
+      console.log("Product updated:", data.data);
+    },
+    onError: (error) => {
+      console.error("Error:", error.message);
+    },
+    onSettled: () => {
+      console.log("Mutation completed");
+    },
+  },
+});
+```
+
+### Custom Invalidation
+
+```tsx
+const { mutate } = useUpdate();
+
+mutate({
+  resource: "products",
+  id: 1,
+  values: { name: "Updated Name" },
+  invalidates: ["list"], // Only invalidate list queries
+});
+```
+
+### Disable Automatic Invalidation
+
+```tsx
+mutate({
+  resource: "products",
+  id: 1,
+  values: { name: "Updated Name" },
+  invalidates: [], // Don't invalidate any queries
+});
+```
+
+### With Meta Data
+
+```tsx
+const { mutate } = useUpdate();
+
+mutate({
+  resource: "products",
+  id: 1,
+  values: { name: "Updated Name" },
+  meta: {
+    headers: { "X-Custom-Header": "value" },
+  },
+});
+```
+
+### Pre-configured Hook
+
+```tsx
+const { mutate } = useUpdate({
+  resource: "products",
+});
+
+// Now you only need to pass id and values
+mutate({
+  id: 1,
+  values: { name: "Updated Name" },
+});
+```
+
+## Type Parameters
+
+- `TData` - Result data type of the mutation. Extends `BaseRecord`.
+- `TError` - Custom error type that extends `HttpError`.
+- `TVariables` - Type of the values/payload for the mutation.
+
+## FAQ
+
+<AccordionGroup>
+  <Accordion title="What's the difference between mutation modes?">
+    - **Pessimistic**: Updates the UI only after the server responds (safest)
+    - **Optimistic**: Updates the UI immediately, reverts on error (best UX)
+    - **Undoable**: Updates UI immediately with an option to cancel before server update (Gmail-style)
+  </Accordion>
+  
+  <Accordion title="How do I disable optimistic updates for specific query types?">
+    Use the `optimisticUpdateMap` parameter:
+    
+    ```tsx
+    const { mutate } = useUpdate({
+      mutationMode: "optimistic",
+      optimisticUpdateMap: {
+        list: true,
+        many: false,
+        detail: false,
+      },
+    });
+    ```
+  </Accordion>
+  
+  <Accordion title="Can I update only specific fields?">
+    Yes, pass only the fields you want to update in `values`. Most data providers will perform a partial update (PATCH):
+    
+    ```tsx
+    mutate({
+      resource: "products",
+      id: 1,
+      values: { price: 199.99 }, // Only update price
+    });
+    ```
+  </Accordion>
+  
+  <Accordion title="How do I handle validation errors?">
+    Validation errors are included in the error object:
+    
+    ```tsx
+    const { mutate } = useUpdate({
+      mutationOptions: {
+        onError: (error) => {
+          if (error.errors) {
+            // Handle validation errors per field
+            console.log(error.errors);
+          }
+        },
+      },
+    });
+    ```
+  </Accordion>
+</AccordionGroup>

@@ -1,0 +1,176 @@
+---
+title: useLogin
+---
+
+`useLogin` is a hook that calls the `login` method from the `authProvider` under the hood. It returns a mutation result from `@tanstack/react-query`.
+
+## Usage
+
+```tsx
+import { useLogin } from "@refinedev/core";
+
+const { mutate: login } = useLogin();
+
+login({
+  email: "john@mail.com",
+  password: "123456",
+});
+```
+
+## Parameters
+
+<ParamField path="mutationOptions" type="UseMutationOptions">
+  Options to configure the mutation from `@tanstack/react-query`.
+
+  <ParamField path="mutationOptions.onSuccess" type="function">
+    Callback function to be called on successful login.
+  </ParamField>
+
+  <ParamField path="mutationOptions.onError" type="function">
+    Callback function to be called on login error.
+  </ParamField>
+
+  <ParamField path="mutationOptions.meta" type="object">
+    Additional metadata to pass to the mutation.
+  </ParamField>
+</ParamField>
+
+## Return Values
+
+Returns a mutation result from `@tanstack/react-query`.
+
+<ResponseField name="mutate" type="function">
+  A function to trigger the login mutation. Accepts login credentials as a parameter.
+</ResponseField>
+
+<ResponseField name="mutateAsync" type="function">
+  An async version of `mutate` that returns a Promise.
+</ResponseField>
+
+<ResponseField name="isPending" type="boolean">
+  Indicates whether the login mutation is in progress.
+</ResponseField>
+
+<ResponseField name="isSuccess" type="boolean">
+  Indicates whether the login mutation was successful.
+</ResponseField>
+
+<ResponseField name="isError" type="boolean">
+  Indicates whether the login mutation encountered an error.
+</ResponseField>
+
+<ResponseField name="data" type="AuthActionResponse">
+  The response data from the login mutation.
+
+  <ResponseField name="data.success" type="boolean">
+    Indicates whether the login was successful.
+  </ResponseField>
+
+  <ResponseField name="data.redirectTo" type="string" optional>
+    The URL to redirect to after successful login.
+  </ResponseField>
+
+  <ResponseField name="data.error" type="Error | RefineError" optional>
+    Error object if login failed.
+  </ResponseField>
+
+  <ResponseField name="data.successNotification" type="SuccessNotificationResponse" optional>
+    Notification message to display on successful login.
+  </ResponseField>
+</ResponseField>
+
+<ResponseField name="error" type="Error | RefineError">
+  Error object if the mutation failed.
+</ResponseField>
+
+## Type Parameters
+
+<ParamField path="TVariables" type="object" default="{}">
+  Type of the variables object passed to the login mutation. This is the shape of the data you pass when calling the `mutate` function.
+</ParamField>
+
+## Examples
+
+### Basic Usage
+
+```tsx
+import { useLogin } from "@refinedev/core";
+import { Form, Input, Button } from "antd";
+
+interface ILoginForm {
+  email: string;
+  password: string;
+}
+
+const LoginPage = () => {
+  const { mutate: login, isPending } = useLogin<ILoginForm>();
+
+  const onFinish = (values: ILoginForm) => {
+    login(values);
+  };
+
+  return (
+    <Form onFinish={onFinish}>
+      <Form.Item name="email" rules={[{ required: true }]}>
+        <Input placeholder="Email" />
+      </Form.Item>
+      <Form.Item name="password" rules={[{ required: true }]}>
+        <Input type="password" placeholder="Password" />
+      </Form.Item>
+      <Button type="primary" htmlType="submit" loading={isPending}>
+        Sign in
+      </Button>
+    </Form>
+  );
+};
+```
+
+### With Custom Callbacks
+
+```tsx
+import { useLogin } from "@refinedev/core";
+
+const { mutate: login } = useLogin({
+  mutationOptions: {
+    onSuccess: (data) => {
+      console.log("Login successful", data);
+    },
+    onError: (error) => {
+      console.error("Login failed", error);
+    },
+  },
+});
+
+login({
+  email: "john@mail.com",
+  password: "123456",
+});
+```
+
+### With Google OAuth
+
+```tsx
+import { useLogin } from "@refinedev/core";
+import { CredentialResponse, GoogleLogin } from "@react-oauth/google";
+
+const LoginPage = () => {
+  const { mutate: login } = useLogin<CredentialResponse>();
+
+  return (
+    <GoogleLogin
+      onSuccess={(response) => {
+        login(response);
+      }}
+      onError={() => {
+        console.log("Login Failed");
+      }}
+    />
+  );
+};
+```
+
+## Related Hooks
+
+- [useLogout](/api/auth/use-logout)
+- [useIsAuthenticated](/api/auth/use-is-authenticated)
+- [useGetIdentity](/api/auth/use-get-identity)

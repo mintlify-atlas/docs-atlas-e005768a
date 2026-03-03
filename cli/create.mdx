@@ -1,0 +1,237 @@
+---
+title: create
+description: Create a new Refine application
+---
+
+The `create` command scaffolds a new Refine application with all the necessary configuration and dependencies.
+
+## Usage
+
+```bash
+npm create refine-app@latest [project-name] [options]
+```
+
+## Arguments
+
+<ParamField path="project-name" type="string">
+  Name of your new project. If not provided, you'll be prompted to enter one.
+</ParamField>
+
+## Options
+
+<ParamField path="-v, --version" type="boolean">
+  Output the current version of create-refine-app
+  
+  ```bash
+  npm create refine-app@latest --version
+  ```
+</ParamField>
+
+<ParamField path="-h, --help" type="boolean">
+  Display usage information
+  
+  ```bash
+  npm create refine-app@latest --help
+  ```
+</ParamField>
+
+<ParamField path="-s, --source <source-path>" type="string">
+  Specify a custom source of plugins
+  
+  ```bash
+  npm create refine-app@latest my-app --source custom-source
+  ```
+</ParamField>
+
+<ParamField path="-b, --branch <source-git-branch>" type="string">
+  Specify a custom branch in source of plugins
+  
+  ```bash
+  npm create refine-app@latest my-app --branch develop
+  ```
+</ParamField>
+
+<ParamField path="-o, --preset <preset-name>" type="string">
+  Specify a preset to use for the project
+  
+  ```bash
+  npm create refine-app@latest my-app --preset enterprise
+  ```
+</ParamField>
+
+<ParamField path="-l, --lucky" type="boolean">
+  Generate a project with random answers (quick start)
+  
+  ```bash
+  npm create refine-app@latest my-app --lucky
+  ```
+</ParamField>
+
+<ParamField path="-e, --example <example>" type="string">
+  Get a clone of an example from the Refine repository. Optionally specify a destination.
+  
+  ```bash
+  npm create refine-app@latest --example base-antd
+  ```
+  
+  ```bash
+  npm create refine-app@latest --example base-antd my-app
+  ```
+</ParamField>
+
+<ParamField path="-d, --download <type>" type="string" default="zip">
+  Specify download type for source code
+  
+  **Options:** `zip` | `git`
+  
+  ```bash
+  npm create refine-app@latest my-app --download git
+  ```
+</ParamField>
+
+<ParamField path="-p, --project <project-name>" type="string">
+  Specify a project type to use
+  
+  ```bash
+  npm create refine-app@latest my-app --project vite
+  ```
+</ParamField>
+
+<ParamField path="--disable-telemetry" type="boolean">
+  Disable telemetry data collection
+  
+  ```bash
+  npm create refine-app@latest my-app --disable-telemetry
+  ```
+</ParamField>
+
+## Examples
+
+### Interactive Mode
+
+Create a new project with interactive prompts:
+
+<CodeGroup>
+
+```bash npm
+npm create refine-app@latest
+```
+
+```bash yarn
+yarn create refine-app
+```
+
+```bash pnpm
+pnpm create refine-app@latest
+```
+
+</CodeGroup>
+
+```bash Output
+? What would you like to name your project?: my-app
+? Choose your project type: Vite
+? Choose your UI framework: Ant Design
+? Choose your data provider: REST API
+? Do you want to add authentication?: Yes
+```
+
+### Quick Start with Lucky Mode
+
+Generate a project with random selections:
+
+```bash
+npm create refine-app@latest my-app --lucky
+```
+
+### Clone an Example
+
+Start with an existing example:
+
+```bash
+npm create refine-app@latest --example base-antd my-antd-app
+```
+
+Available examples include:
+- `base-antd` - Ant Design starter
+- `base-chakra-ui` - Chakra UI starter
+- `base-mantine` - Mantine starter
+- `base-mui` - Material UI starter
+- `base-headless` - Headless starter
+
+### Specify Project Type
+
+Create a Next.js project:
+
+```bash
+npm create refine-app@latest my-app --project nextjs
+```
+
+Available project types:
+- `vite` - Vite React app
+- `nextjs` - Next.js app
+- `remix` - Remix app
+
+## After Creation
+
+Once your project is created:
+
+1. Navigate to the project directory:
+   ```bash
+   cd my-app
+   ```
+
+2. Start the development server:
+   ```bash
+   npm run dev
+   ```
+
+3. Open your browser at `http://localhost:5173` (Vite) or the appropriate port for your project type.
+
+## Project Structure
+
+A typical Refine project structure:
+
+```
+my-app/
+├── src/
+│   ├── App.tsx          # Main application component
+│   ├── pages/           # Page components
+│   └── providers/       # Data and auth providers
+├── package.json
+├── tsconfig.json
+└── vite.config.ts       # Build configuration
+```
+
+## What Gets Installed
+
+The scaffolded project includes:
+
+- **@refinedev/core** - Core functionality
+- **@refinedev/cli** - CLI tools (dev dependency)
+- **UI framework** - Your chosen UI library (Ant Design, Material UI, etc.)
+- **Data provider** - REST API, GraphQL, or other selected provider
+- **Router** - React Router or framework-specific routing
+- **Build tool** - Vite, Next.js, or Remix configuration
+
+## Troubleshooting
+
+### Installation Fails
+
+If package installation fails:
+
+```bash
+npm create refine-app@latest my-app
+cd my-app
+rm -rf node_modules package-lock.json
+npm install
+```
+
+### Port Already in Use
+
+If the default port is occupied, the dev server will automatically try the next available port.
+
+## Next Steps
+
+- [Start the development server](/cli/dev)
+- [Add resources to your project](/cli/add)
+- [Learn about Refine core concepts](https://refine.dev/docs/getting-started/overview)

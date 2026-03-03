@@ -1,0 +1,243 @@
+---
+title: useShow
+---
+
+`useShow` hook allows you to fetch a single record. It uses `getOne` method as query function from the dataProvider.
+
+## Usage
+
+```tsx
+import { useShow } from "@refinedev/core";
+
+const { query, result, showId, setShowId } = useShow({
+  resource: "posts",
+  id: "1",
+});
+```
+
+## Props
+
+<ParamField path="resource" type="string">
+  Resource name for API data interactions.
+  
+  **Default:** Reads `:resource` from the URL
+</ParamField>
+
+<ParamField path="id" type="BaseKey">
+  Data item ID for API data interactions.
+  
+  **Default:** Reads `:id` from the URL
+</ParamField>
+
+<ParamField path="queryOptions" type="UseQueryOptions">
+  react-query's [useQuery](https://tanstack.com/query/v5/docs/framework/react/reference/useQuery) options.
+</ParamField>
+
+<ParamField path="meta" type="MetaQuery">
+  Additional meta data to pass to the data provider's `getOne`.
+</ParamField>
+
+<ParamField path="dataProviderName" type="string">
+  Target data provider name for API call to be made.
+  
+  **Default:** `"default"`
+</ParamField>
+
+<ParamField path="successNotification" type="OpenNotificationParams | false">
+  Notification configuration for successful queries.
+</ParamField>
+
+<ParamField path="errorNotification" type="OpenNotificationParams | false">
+  Notification configuration for failed queries.
+</ParamField>
+
+<ParamField path="liveMode" type="'auto' | 'manual' | 'off'">
+  Whether to update data automatically or manually if a related live event is received.
+</ParamField>
+
+<ParamField path="onLiveEvent" type="(event: LiveEvent) => void">
+  Callback to handle live events.
+</ParamField>
+
+<ParamField path="liveParams" type="object">
+  Additional params to pass to liveProvider's subscribe method.
+</ParamField>
+
+<ParamField path="overtimeOptions" type="object">
+  Loading overtime configuration.
+  
+  <ParamField path="overtimeOptions.interval" type="number" default="1000">
+    Interval in milliseconds.
+  </ParamField>
+  
+  <ParamField path="overtimeOptions.onInterval" type="(elapsedTime: number) => void">
+    Callback to handle interval events.
+  </ParamField>
+</ParamField>
+
+## Return Values
+
+<ResponseField name="query" type="QueryObserverResult<GetOneResponse<TData>, TError>">
+  Result of the react-query's useQuery.
+  
+  ```tsx
+  const { query } = useShow({ resource: "posts", id: "1" });
+  
+  console.log(query.data?.data); // Post record
+  console.log(query.isLoading); // Loading state
+  console.log(query.isError); // Error state
+  ```
+</ResponseField>
+
+<ResponseField name="result" type="TData | undefined">
+  Simplified data value from the query. Equivalent to `query.data?.data`.
+  
+  ```tsx
+  const { result } = useShow({ resource: "posts", id: "1" });
+  
+  console.log(result?.title); // Direct access to post title
+  ```
+</ResponseField>
+
+<ResponseField name="showId" type="BaseKey | undefined">
+  Current record id being shown.
+</ResponseField>
+
+<ResponseField name="setShowId" type="React.Dispatch<React.SetStateAction<BaseKey | undefined>>">
+  A function to set the record id.
+  
+  ```tsx
+  const { showId, setShowId } = useShow({ resource: "posts" });
+  
+  // Change the id being shown
+  setShowId("2");
+  ```
+</ResponseField>
+
+<ResponseField name="overtime" type="object">
+  Overtime loading information.
+  
+  <ResponseField name="overtime.elapsedTime" type="number">
+    Elapsed time in milliseconds.
+  </ResponseField>
+</ResponseField>
+
+## Example
+
+### Basic Usage
+
+```tsx
+import { useShow } from "@refinedev/core";
+
+const PostShow = () => {
+  const { query, result } = useShow({
+    resource: "posts",
+    id: "1",
+  });
+
+  if (query.isLoading) {
+    return <div>Loading...</div>;
+  }
+
+  if (query.isError) {
+    return <div>Error loading post</div>;
+  }
+
+  return (
+    <div>
+      <h1>{result?.title}</h1>
+      <p>{result?.content}</p>
+      <p>Status: {result?.status}</p>
+    </div>
+  );
+};
+```
+
+### Reading ID from URL
+
+```tsx
+import { useShow } from "@refinedev/core";
+
+// URL: /posts/show/123
+const PostShow = () => {
+  // id will be automatically read from URL
+  const { query, result, showId } = useShow({
+    resource: "posts",
+  });
+
+  console.log(showId); // "123"
+
+  if (query.isLoading) {
+    return <div>Loading...</div>;
+  }
+
+  return (
+    <div>
+      <h1>{result?.title}</h1>
+      <p>{result?.content}</p>
+    </div>
+  );
+};
+```
+
+### Changing ID Dynamically
+
+```tsx
+import { useShow } from "@refinedev/core";
+
+const PostShow = () => {
+  const { result, showId, setShowId, query } = useShow({
+    resource: "posts",
+    id: "1",
+  });
+
+  if (query.isLoading) {
+    return <div>Loading...</div>;
+  }
+
+  return (
+    <div>
+      <div>
+        <button onClick={() => setShowId("1")}>Show Post 1</button>
+        <button onClick={() => setShowId("2")}>Show Post 2</button>
+        <button onClick={() => setShowId("3")}>Show Post 3</button>
+      </div>
+      
+      <h1>{result?.title}</h1>
+      <p>{result?.content}</p>
+      <p>Current ID: {showId}</p>
+    </div>
+  );
+};
+```
+
+### With Meta Data
+
+```tsx
+import { useShow } from "@refinedev/core";
+
+const PostShow = () => {
+  const { result } = useShow({
+    resource: "posts",
+    id: "1",
+    meta: {
+      // Additional data to pass to dataProvider
+      fields: ["id", "title", "content", "author", "comments"],
+    },
+  });
+
+  return (
+    <div>
+      <h1>{result?.title}</h1>
+      <p>By {result?.author?.name}</p>
+      <p>{result?.content}</p>
+      <div>
+        <h2>Comments</h2>
+        {result?.comments?.map((comment) => (
+          <div key={comment.id}>{comment.text}</div>
+        ))}
+      </div>
+    </div>
+  );
+};
+```

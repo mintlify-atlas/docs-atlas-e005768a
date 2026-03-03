@@ -1,0 +1,679 @@
+---
+title: "Migrating from v4 to v5"
+description: "Complete guide for migrating your Refine project from version 4 to version 5"
+---
+
+## Motivation Behind the Release
+
+**Refine v5** removes deprecated APIs and legacy systems, upgrades to TanStack Query v5, and adds React 19 support. The result is a cleaner, faster codebase with better developer experience.
+
+<Warning>
+Before upgrading to Refine 5, make sure that you are using Refine 4.x.x.
+
+If you are using Refine 3.x.x, refer to the [migration guide for upgrading from 3.x.x to 4.x.x](https://refine.dev/docs/migration-guide/3x-to-4x) first.
+</Warning>
+
+## Migration Overview
+
+<Steps>
+  <Step title="Upgrade the dependencies">
+    Update all Refine packages to v5 and TanStack Query to v5
+  </Step>
+  <Step title="Remove deprecated APIs">
+    Remove all deprecated APIs from Refine v4 using codemod or manually
+  </Step>
+  <Step title="Update router provider">
+    Refactor legacy router provider to use new router provider
+  </Step>
+  <Step title="Update auth provider">
+    Refactor legacy auth provider to use new auth provider
+  </Step>
+  <Step title="Upgrade TanStack Query">
+    Follow TanStack Query migration guide for v4 to v5
+  </Step>
+  <Step title="(Optional) Upgrade React">
+    Optionally upgrade React to v19
+  </Step>
+</Steps>
+
+## Step 1: Upgrade All Refine Dependencies to v5
+
+### Package Version Changes
+
+All Refine packages have been bumped to the next major version as a coordinated release. This ensures maximum stability and compatibility when using packages together.
+
+| Package                      | v4 Version | v5 Version |
+| ---------------------------- | ---------- | ---------- |
+| `@refinedev/core`            | 4.x.x      | 5.x.x      |
+| `react`                      | 17 or 18   | 18 or 19   |
+| `@tanstack/react-query`      | 4.x.x      | 5.x.x      |
+| `@refinedev/antd`            | 5.x.x      | 6.x.x      |
+| `@refinedev/mui`             | 6.x.x      | 7.x.x      |
+| `@refinedev/mantine`         | 2.x.x      | 3.x.x      |
+| `@refinedev/chakra-ui`       | 2.x.x      | 3.x.x      |
+| `@refinedev/react-hook-form` | 4.x.x      | 5.x.x      |
+| `@refinedev/react-table`     | 5.x.x      | 6.x.x      |
+| `@refinedev/react-router`    | 1.x.x      | 2.x.x      |
+| `@refinedev/nextjs-router`   | 6.x.x      | 7.x.x      |
+| `@refinedev/remix-router`    | 3.x.x      | 4.x.x      |
+| `@refinedev/inferencer`      | 5.x.x      | 6.x.x      |
+| `@refinedev/devtools`        | 1.x.x      | 2.x.x      |
+
+### Update with Refine CLI
+
+You can easily update Refine packages with the Refine CLI `update` command:
+
+```bash
+npm run refine update
+```
+
+<Warning>
+**React Query v5 is required for Refine v5**. Make sure to install it when updating:
+
+```bash
+npm i @tanstack/react-query@5
+```
+</Warning>
+
+### Manual Update
+
+**Core packages (required):**
+
+```bash
+npm i @refinedev/core@^5.0.0 @tanstack/react-query@^5.0.0
+```
+
+**UI library packages (choose based on what you're using):**
+
+```bash
+# If using Ant Design
+npm i @refinedev/antd@^6.0.0
+
+# If using Material-UI
+npm i @refinedev/mui@^7.0.0
+
+# If using Mantine
+npm i @refinedev/mantine@^3.0.0
+
+# If using Chakra UI
+npm i @refinedev/chakra-ui@^3.0.0
+```
+
+**Router packages (choose based on your router):**
+
+```bash
+# If using React Router
+npm i @refinedev/react-router@^2.0.0
+
+# If using Next.js
+npm i @refinedev/nextjs-router@^7.0.0
+
+# If using Remix
+npm i @refinedev/remix-router@^4.0.0
+```
+
+## Step 2: Remove All Deprecated APIs from Refine v4
+
+All deprecated APIs marked for removal in v4 have been completely removed in v5.
+
+### Using Refine Codemod (Recommended)
+
+The `@refinedev/codemod` package handles the breaking changes for your project and automatically migrates it from `4.x.x` to `5.x.x`.
+
+Simply `cd` into the root folder of your project (where the `package.json` is located) and run this command:
+
+```bash
+npx @refinedev/codemod@latest refine4-to-refine5
+```
+
+<Note>
+**Hook Return Type Changes**: The codemod updates most standard cases, but may miss complex destructuring, conditional logic, or custom wrappers. Please review the [Data & Mutation Hooks section](#data--mutation-hooks-return-type-changes) if you use these patterns.
+</Note>
+
+### Changes Not Handled by the Codemod
+
+Unfortunately, the codemod cannot cover every case. Below are changes that require manual updates:
+
+#### useNavigation → useGo
+
+<Warning>
+**Affects:** Navigation helpers (`push`, `replace`, `goBack`)
+</Warning>
+
+The return values from `useNavigation` have been removed. You should now use `useGo` for navigation:
+
+```diff
+- import { useNavigation } from "@refinedev/core";
++ import { useGo } from "@refinedev/core";
+
+- const { replace, push } = useNavigation();
+- replace("/tasks/new");
++ const go = useGo();
++ go({ to: "/tasks/new", type: "replace" });
++ go({ to: "/tasks/new", type: "push" });
+```
+
+For backward navigation (`goBack`), use your router's native API instead:
+
+```diff
+- import { useNavigation } from "@refinedev/core";
++ import { useNavigate } from "react-router";
+
+- const { goBack } = useNavigation();
++ const navigate = useNavigate();
+- goBack();
++ navigate(-1);
+```
+
+#### ITreeMenu → TreeMenuItem & list field changes
+
+<Warning>
+**Affects:** `useMenu`, custom sider renderers
+</Warning>
+
+- `ITreeMenu` has been removed → use `TreeMenuItem` instead
+- `list` is now always a string route
+- `list.path` is gone and `list` is no longer a function
+
+**Why:** Previously, you could define a React component in the `<Refine />` resource as `list`. This is no longer supported. Routes/components must be defined in your router.
+
+```diff
+- const { menuItems, selectedKey } = useMenu();
+- menuItems.map((item: ITreeMenu) => {
+-   const { key, list } = item;
+-   const route =
+-     typeof list === "string"
+-       ? list
+-       : typeof list !== "function"
+-       ? list?.path
+-       : key;
+- });
++ const { menuItems, selectedKey } = useMenu();
++ menuItems.map((item: TreeMenuItem) => {
++   const { list } = item;
++   const route = list ?? key; // always a string route now
++ });
+```
+
+## Step 3: Update Router Provider
+
+If your project is still using the `legacyRouterProvider`, you'll need to migrate to the new router system. The new router provider offers greater flexibility and better integration with modern routing patterns.
+
+```diff
+<Refine
+-    legacyRouterProvider={routerProvider}
++    routerProvider={routerProvider}
+/>
+```
+
+Please refer to the [Router Provider Migration Guide](https://refine.dev/docs/migration-guide/router-provider) for complete migration instructions.
+
+## Step 4: Update Auth Provider
+
+If your project is still using the legacy auth provider `legacyAuthProvider` or auth hooks with `v3LegacyAuthProviderCompatible: true`, you **must** migrate to the modern auth provider structure.
+
+```diff
+useLogin({
+-    v3LegacyAuthProviderCompatible: true,
+});
+
+<Refine
+-    legacyAuthProvider={legacyAuthProvider}
++    authProvider={authProvider}
+/>
+```
+
+Please refer to the [Auth Provider Migration Guide](https://refine.dev/docs/migration-guide/auth-provider) for complete migration instructions.
+
+## Step 5: Upgrade TanStack Query to v5
+
+You'll need to upgrade TanStack Query from v4 to v5. Please refer to the [TanStack Query migration guide](https://tanstack.com/query/latest/docs/react/guides/migrating-to-v5) for detailed instructions on this upgrade.
+
+## Step 6: Upgrade React to v19 (Optional)
+
+Refine v5 supports both React 18 and React 19. If you want to take advantage of the latest React features, you can optionally upgrade to React 19. Please refer to the [React 19 release notes](https://react.dev/blog/2024/04/25/react-19) for more information.
+
+## Data & Mutation Hooks: Return Type Changes
+
+<Warning>
+**Affects:** All data and mutation hooks (`useList`, `useTable`, `useInfiniteList`, `useOne`, `useMany`, `useForm`, `useCreate`, `useUpdate`, etc.)
+</Warning>
+
+Return types of data and mutation hooks were refactored for clarity and consistency:
+
+- Query state (`isLoading`, `isError`, `error`, etc.) is now grouped under `query` object
+- Mutation state (`isPending`, `isError`, `error`, etc.) is now grouped under `mutation` object  
+- Normalized values (`data`, `total`, etc.) are returned under a `result` object
+
+This change:
+- Unifies the shape of return types across all hooks
+- Eliminates nested property access (e.g., `data?.data`)
+- Improves type safety and developer experience
+- Groups all TanStack Query APIs under the `query` object for easier discovery
+
+### useList
+
+```diff
+const {
+-   data,
+-   isLoading,
+-   isError,
+} = useList();
+
+- const posts = data.data
+- const total = data.total
+
+const {
++   result,
++   query: { isLoading, isError },
+} = useList();
+
++ const posts = result.data;
++ const total = result.total;
+```
+
+### useOne, useMany, useShow
+
+```diff
+const {
+-   data,
+-   isLoading,
+-   isError,
+} = useOne({
+    resource: "users",
+    id: 1,
+});
+
+- const user = data.data;
+
+const {
++   result,
++   query: { isLoading, isError },
+} = useOne({
+    resource: "users",
+    id: 1,
+});
+
++ const user = result;
+```
+
+### useInfiniteList
+
+```diff
+const {
+-  data,
+-  isLoading,
+-  isError,
+-  fetchNextPage,
+-  hasNextPage,
+} = useInfiniteList({
+  resource: "posts",
+});
+
+- const posts = data?.data;
+
+const {
++  result,
++  query: { isLoading, isError, fetchNextPage, hasNextPage },
+} = useInfiniteList({ resource: "posts" });
+
++ const posts = result.data;
+```
+
+### Mutation Hooks
+
+<Warning>
+**Affects:** All mutation hooks (`useUpdate`, `useDelete`, `useCreateMany`, `useUpdateMany`, `useDeleteMany`, `useCustomMutation`)
+</Warning>
+
+```diff
+const {
+-  isPending,
+-  isError,
+   mutate,
+   mutateAsync,
+} = useUpdate({ resource: "posts" });
+
+const {
++  mutation: { isPending, isError },
+   mutate,
+   mutateAsync,
+} = useUpdate({ resource: "posts" });
+```
+
+## List of All Breaking Changes
+
+<Accordion title="metaData → meta">
+<Warning>
+**Affects:** All data hooks, useForm, useTable, useDataGrid, useSelect, etc.
+</Warning>
+
+The `metaData` parameter has been renamed to `meta` across all hooks:
+
+```diff
+useList({
+-    metaData: { foo: "bar" },
++    meta: { foo: "bar" },
+})
+
+useOne({
+-    metaData: { headers: { "Authorization": "Bearer token" } },
++    meta: { headers: { "Authorization": "Bearer token" } },
+})
+
+useCreate({
+-    metaData: { endpoint: "custom" },
++    meta: { endpoint: "custom" },
+})
+```
+</Accordion>
+
+<Accordion title="AuthBindings → AuthProvider (Type Imports)">
+<Warning>
+**Affects:** Type imports from @refinedev/core
+</Warning>
+
+Type interfaces have been renamed in @refinedev/core:
+
+```diff
+- import { type AuthBindings } from "@refinedev/core";
++ import { type AuthProvider  } from "@refinedev/core";
+```
+</Accordion>
+
+<Accordion title="RouterBindings → RouterProvider (Type Imports)">
+<Warning>
+**Affects:** Type imports from @refinedev/core
+</Warning>
+
+Type interfaces have been renamed in @refinedev/core:
+
+```diff
+- import type { RouterBindings } from "@refinedev/core";
++ import type { RouterProvider  } from "@refinedev/core";
+```
+</Accordion>
+
+<Accordion title="sorter/sort → sorters">
+<Warning>
+**Affects:** useList, useInfiniteList, useTable, useDataGrid, useSelect
+</Warning>
+
+The `sorter` and `sort` parameters have been renamed to `sorters`:
+
+```diff
+useList({
+-    sort: [{ field: "title", order: "asc" }],
++    sorters: [{ field: "title", order: "asc" }],
+})
+
+useTable({
+-    initialSorter: [{ field: "createdAt", order: "desc" }],
++    sorters: {
++        initial: [{ field: "createdAt", order: "desc" }]
++    },
+})
+```
+</Accordion>
+
+<Accordion title="filters Updates">
+<Warning>
+**Affects:** useList, useTable, useDataGrid, useSelect
+</Warning>
+
+Filter configuration has been simplified:
+
+```diff
+useList({
+-    config: {
+-        filters: [{ field: "status", operator: "eq", value: "published" }],
+-    },
++    filters: [{ field: "status", operator: "eq", value: "published" }],
+})
+
+useTable({
+-    initialFilter: [{ field: "category", operator: "eq", value: "tech" }],
+-    permanentFilter: [{ field: "status", operator: "eq", value: "active" }],
++    filters: {
++        initial: [{ field: "category", operator: "eq", value: "tech" }],
++        permanent: [{ field: "status", operator: "eq", value: "active" }]
++    },
+})
+```
+</Accordion>
+
+<Accordion title="pagination Updates">
+<Warning>
+**Affects:** useList, useTable, useDataGrid, useSelect
+</Warning>
+
+Pagination configuration has been restructured:
+
+```diff
+useList({
+-    hasPagination: false,
++    pagination: { mode: "off" },
+})
+
+useTable({
+-    initialCurrent: 1,
+-    initialPageSize: 20,
+-    hasPagination: false,
++    pagination: { mode: "off", currentPage: 1, pageSize: 20 },
+})
+```
+</Accordion>
+
+<Accordion title="pagination.current → pagination.currentPage">
+<Warning>
+**Affects:** useTable, useDataGrid, useSimpleList, useSubscription, useList, useCheckboxGroup, useSelect
+</Warning>
+
+```diff
+useTable({
+-   pagination: { current: 1 },
++   pagination: { currentPage: 1 },
+})
+```
+</Accordion>
+
+<Accordion title="setCurrent → setCurrentPage">
+<Warning>
+**Affects:** useTable, useDataGrid, useSimpleList
+</Warning>
+
+```diff
+const {
+-    setCurrent,
+-    current,
++    currentPage,
++    setCurrentPage,
+} = useTable();
+```
+</Accordion>
+
+<Accordion title="Resource options → meta">
+<Warning>
+**Affects:** Resource definitions in `<Refine>` component
+</Warning>
+
+```diff
+<Refine
+    resources={[
+        {
+            name: "posts",
+-            options: { label: "Blog Posts" },
++            meta: { label: "Blog Posts" },
+        },
+    ]}
+/>
+```
+</Accordion>
+
+<Accordion title="resourceName/resourceNameOrRouteName → resource">
+<Warning>
+**Affects:** useImport, useExport, all Button components
+</Warning>
+
+```diff
+useImport({
+-    resourceName: "posts",
++    resource: "posts",
+})
+
+<CreateButton
+-    resourceNameOrRouteName="posts"
++    resource="posts"
+/>
+```
+</Accordion>
+
+<Accordion title="queryResult → query">
+<Warning>
+**Affects:** useForm, useSelect, useShow, useSimpleList, useMany
+</Warning>
+
+```diff
+const {
+-    queryResult,
++    query,
+} = useShow();
+
+const {
+-    queryResult,
++    query,
+} = useForm();
+```
+</Accordion>
+
+<Accordion title="tableQueryResult → tableQuery">
+<Warning>
+**Affects:** useTable, useDataGrid
+</Warning>
+
+```diff
+const {
+-    tableQueryResult,
++    tableQuery,
+} = useTable();
+```
+</Accordion>
+
+<Accordion title="mutationResult → mutation">
+<Warning>
+**Affects:** useCreate, useUpdate, useDelete, useCreateMany, useUpdateMany, useDeleteMany, useCustomMutation
+</Warning>
+
+```diff
+const {
+-    mutationResult,
++    mutation,
+} = useForm();
+```
+</Accordion>
+
+<Accordion title="useResource → useResourceParams">
+The `useResource` hook has been removed in favor of `useResourceParams`:
+
+```diff
+- import { useResource } from "@refinedev/core";
++ import { useResourceParams } from "@refinedev/core";
+
+- useResource("posts");
++ useResourceParams({ resource: "posts" });
+```
+</Accordion>
+
+<Accordion title="ignoreAccessControlProvider → accessControl">
+```diff
+<CreateButton
+-    ignoreAccessControlProvider
++    accessControl={{ enabled: false }}
+-    resourceNameOrRouteName="posts"
++    resource="posts"
+/>
+```
+</Accordion>
+
+<Accordion title="ThemedLayoutV2 → ThemedLayout">
+<Warning>
+**Affects:** Layout components across all UI packages
+</Warning>
+
+The V2 layout components have been renamed to remove the V2 suffix:
+
+- `ThemedLayoutV2` → `ThemedLayout`
+- `ThemedTitleV2` → `ThemedTitle`
+- `ThemedSiderV2` → `ThemedSider`
+- `ThemedHeaderV2` → `ThemedHeader`
+
+```diff
+- import { ThemedLayoutV2, ThemedTitleV2 } from "@refinedev/antd";
++ import { ThemedLayout, ThemedTitle } from "@refinedev/antd";
+```
+</Accordion>
+
+<Accordion title="DataProvider getList and custom Method Updates">
+```diff
+export const dataProvider = {
+    getList: ({
+        resource,
+        pagination: {
++            mode: "off" | "server" | "client",
+        },
+-        hasPagination,
++        sorters,
+-        sort,
+        filters,
++        meta,
+-        metaData,
+    }) => {
+        // ...
+    },
+
+    custom: ({
+        // ...
++        sorters,
+-        sort,
+    }) => {
+        // ...
+    },
+};
+```
+</Accordion>
+
+<Accordion title="useImport and useExport Hook Updates">
+```diff
+useImport({
+-    resourceName: "posts",
++    resource: "posts",
+-    metaData: { foo: "bar" },
++    meta: { foo: "bar" },
+})
+
+useExport({
+-    resourceName: "posts",
++    resource: "posts",
+-    sorter: [{ field: "title", order: "asc" }],
++    sorters: [{ field: "title", order: "asc" }],
+-    metaData: { foo: "bar" },
++    meta: { foo: "bar" },
+-    exportOptions: {},
++    unparseConfig: {},
+})
+```
+</Accordion>
+
+<Accordion title="queryKeys → keys">
+<Warning>
+**Affects:** Custom implementations using Refine helpers
+</Warning>
+
+```diff
+- import { queryKeys } from "@refinedev/core";
++ import { keys } from "@refinedev/core";
+
+- queryKeys.data().resource("posts").action("list").get();
++ keys().data().resource("posts").action("list").get();
+```
+</Accordion>

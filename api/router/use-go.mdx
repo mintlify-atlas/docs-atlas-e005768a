@@ -1,0 +1,308 @@
+---
+title: useGo
+description: Navigate programmatically with the useGo hook
+---
+
+The `useGo` hook provides a flexible way to navigate programmatically. It supports both string-based URLs and resource-based navigation.
+
+## Usage
+
+```tsx
+import { useGo } from "@refinedev/core";
+
+const go = useGo();
+```
+
+## Return Value
+
+Returns a function that accepts a navigation configuration object.
+
+## Parameters
+
+<ParamField name="config" type="GoConfig | GoConfigWithResource" required>
+  Navigation configuration object
+  
+  <ParamField name="to" type="string | Resource">
+    The destination path or resource configuration
+  </ParamField>
+  
+  <ParamField name="type" type="'push' | 'replace' | 'path'" default="push">
+    - `"push"`: Add new entry to history
+    - `"replace"`: Replace current history entry
+    - `"path"`: Return the path as a string without navigating
+  </ParamField>
+  
+  <ParamField name="query" type="Record<string, unknown>">
+    Query parameters to append to the URL
+  </ParamField>
+  
+  <ParamField name="hash" type="string">
+    Hash fragment to append to the URL
+  </ParamField>
+  
+  <ParamField name="options" type="object">
+    Navigation options
+    
+    <ParamField name="keepQuery" type="boolean">
+      Keep existing query parameters
+    </ParamField>
+    
+    <ParamField name="keepHash" type="boolean">
+      Keep existing hash fragment
+    </ParamField>
+  </ParamField>
+</ParamField>
+
+### Resource Object
+
+When passing a resource object to `to`, use the following structure:
+
+<ParamField name="resource" type="string" required>
+  The name or identifier of the resource
+</ParamField>
+
+<ParamField name="action" type="Action" required>
+  The action to perform: `"create"`, `"list"`, `"edit"`, `"show"`, or `"clone"`
+</ParamField>
+
+<ParamField name="id" type="BaseKey">
+  Required for `"edit"`, `"show"`, and `"clone"` actions
+</ParamField>
+
+<ParamField name="meta" type="Record<string, unknown>">
+  Additional metadata for route composition
+</ParamField>
+
+## Examples
+
+### Navigate to a Path
+
+```tsx
+import { useGo } from "@refinedev/core";
+
+const MyComponent = () => {
+  const go = useGo();
+
+  const handleNavigate = () => {
+    go({
+      to: "/posts",
+      type: "push",
+    });
+  };
+
+  return <button onClick={handleNavigate}>Go to Posts</button>;
+};
+```
+
+### Navigate to a Resource
+
+```tsx
+import { useGo } from "@refinedev/core";
+
+const MyComponent = () => {
+  const go = useGo();
+
+  const handleEdit = () => {
+    go({
+      to: {
+        resource: "posts",
+        action: "edit",
+        id: "1",
+      },
+      type: "push",
+    });
+  };
+
+  return <button onClick={handleEdit}>Edit Post</button>;
+};
+```
+
+### Get Path Without Navigating
+
+```tsx
+import { useGo } from "@refinedev/core";
+
+const MyComponent = () => {
+  const go = useGo();
+
+  const getEditPath = () => {
+    const path = go({
+      to: {
+        resource: "posts",
+        action: "edit",
+        id: "1",
+      },
+      type: "path",
+    });
+    
+    return path; // Returns the path string
+  };
+
+  return (
+    <a href={getEditPath()}>Edit Post</a>
+  );
+};
+```
+
+### With Query Parameters
+
+```tsx
+import { useGo } from "@refinedev/core";
+
+const MyComponent = () => {
+  const go = useGo();
+
+  const handleNavigate = () => {
+    go({
+      to: "/posts",
+      query: {
+        page: 1,
+        pageSize: 10,
+        sort: "createdAt",
+      },
+      type: "push",
+    });
+  };
+
+  return <button onClick={handleNavigate}>Go to Posts</button>;
+};
+```
+
+### With Hash Fragment
+
+```tsx
+import { useGo } from "@refinedev/core";
+
+const MyComponent = () => {
+  const go = useGo();
+
+  const handleNavigate = () => {
+    go({
+      to: "/posts/1",
+      hash: "comments",
+      type: "push",
+    });
+  };
+
+  return <button onClick={handleNavigate}>View Comments</button>;
+};
+```
+
+### Keep Existing Parameters
+
+```tsx
+import { useGo } from "@refinedev/core";
+
+const MyComponent = () => {
+  const go = useGo();
+
+  const handleNavigate = () => {
+    go({
+      to: "/posts/1",
+      options: {
+        keepQuery: true, // Preserve current query params
+        keepHash: true,  // Preserve current hash
+      },
+      type: "push",
+    });
+  };
+
+  return <button onClick={handleNavigate}>Navigate</button>;
+};
+```
+
+### Replace History Entry
+
+```tsx
+import { useGo } from "@refinedev/core";
+
+const MyComponent = () => {
+  const go = useGo();
+
+  const handleNavigate = () => {
+    go({
+      to: "/dashboard",
+      type: "replace", // Replaces current history entry
+    });
+  };
+
+  return <button onClick={handleNavigate}>Go to Dashboard</button>;
+};
+```
+
+### Navigate to Different Actions
+
+```tsx
+import { useGo } from "@refinedev/core";
+
+const MyComponent = () => {
+  const go = useGo();
+
+  return (
+    <div>
+      <button onClick={() => go({ to: { resource: "posts", action: "list" } })}>
+        List Posts
+      </button>
+      
+      <button onClick={() => go({ to: { resource: "posts", action: "create" } })}>
+        Create Post
+      </button>
+      
+      <button onClick={() => go({ to: { resource: "posts", action: "edit", id: "1" } })}>
+        Edit Post 1
+      </button>
+      
+      <button onClick={() => go({ to: { resource: "posts", action: "show", id: "1" } })}>
+        Show Post 1
+      </button>
+      
+      <button onClick={() => go({ to: { resource: "posts", action: "clone", id: "1" } })}>
+        Clone Post 1
+      </button>
+    </div>
+  );
+};
+```
+
+## Type Definitions
+
+```ts
+type GoConfig = {
+  to?: string;
+  query?: Record<string, unknown>;
+  hash?: string;
+  options?: {
+    keepQuery?: boolean;
+    keepHash?: boolean;
+  };
+  type?: "push" | "replace" | "path";
+};
+
+type Resource = ResourceWithoutId | ResourceWithId;
+
+type ResourceWithoutId = {
+  resource: string;
+  action: "create" | "list";
+  id?: never;
+  meta?: Record<string, unknown>;
+};
+
+type ResourceWithId = {
+  resource: string;
+  action: "edit" | "show" | "clone";
+  id: BaseKey;
+  meta?: Record<string, unknown>;
+};
+
+type GoConfigWithResource = Omit<GoConfig, "to"> & {
+  to?: GoConfig["to"] | Resource;
+};
+
+type BaseKey = string | number;
+type Action = "create" | "edit" | "list" | "show" | "clone";
+```
+
+## See Also
+
+- [useNavigation](/api/router/use-navigation) - Higher-level navigation methods
+- [useParse](/api/router/use-parse) - Parse current route information

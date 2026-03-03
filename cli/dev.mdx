@@ -1,0 +1,252 @@
+---
+title: dev
+description: Start the development server
+---
+
+The `dev` command starts your Refine application in development mode with hot module replacement (HMR).
+
+## Usage
+
+```bash
+refine dev [options] [args...]
+```
+
+## Options
+
+<ParamField path="-p, --platform <platform>" type="string">
+  Specify the platform to run the command on. The CLI auto-detects your project type, but you can override it.
+  
+  **Choices:** `vite`, `nextjs`, `remix`, `remix-spa`, `remix-vite`, `craco`
+  
+  ```bash
+  refine dev --platform vite
+  ```
+</ParamField>
+
+<ParamField path="-d, --devtools <devtools>" type="string" default="true">
+  Start Refine Devtools server alongside the dev server. Automatically enabled if devtools is installed.
+  
+  ```bash
+  refine dev --devtools false
+  ```
+</ParamField>
+
+<ParamField path="args..." type="string[]">
+  Additional arguments passed directly to the underlying build tool (Vite, Next.js, etc.)
+  
+  ```bash
+  refine dev --port 3000 --host
+  ```
+</ParamField>
+
+## How It Works
+
+The `dev` command:
+
+1. Detects your project type (Vite, Next.js, Remix, etc.)
+2. Starts the Refine Devtools server (if installed)
+3. Runs the appropriate development command for your platform
+4. Enables hot module replacement for instant updates
+
+### Platform-Specific Commands
+
+The CLI runs these commands based on your project type:
+
+- **Vite:** `vite dev`
+- **Next.js:** `next dev`
+- **Remix:** `remix dev`
+- **Craco:** `craco start`
+
+## Examples
+
+### Basic Usage
+
+Start the development server:
+
+```bash
+refine dev
+```
+
+```bash Output
+✓ Refine Devtools server started at http://localhost:5001
+
+  VITE v5.0.0  ready in 432 ms
+
+  ➜  Local:   http://localhost:5173/
+  ➜  Network: use --host to expose
+```
+
+### Disable Devtools
+
+Run without the Devtools server:
+
+```bash
+refine dev --devtools false
+```
+
+### Custom Port
+
+Specify a custom port (passed to the underlying tool):
+
+```bash
+refine dev --port 3000
+```
+
+### Expose to Network
+
+Make the dev server accessible on your local network:
+
+```bash
+refine dev --host
+```
+
+```bash Output
+  VITE v5.0.0  ready in 432 ms
+
+  ➜  Local:   http://localhost:5173/
+  ➜  Network: http://192.168.1.100:5173/
+```
+
+### Next.js with Turbopack
+
+Use Next.js experimental Turbopack:
+
+```bash
+refine dev --turbo
+```
+
+### Override Platform Detection
+
+Force a specific platform:
+
+```bash
+refine dev --platform nextjs
+```
+
+## Devtools Integration
+
+Refine Devtools provides:
+
+- **Resource Inspector** - View and manage your resources
+- **Network Monitor** - Track API requests and responses
+- **Performance Metrics** - Monitor your app's performance
+- **Component Tree** - Visualize your component hierarchy
+
+Access Devtools at `http://localhost:5001` when running.
+
+### Environment Variables
+
+The dev command sets these environment variables:
+
+- `REFINE_DEVTOOLS_PORT` - Port for the Devtools server (default: 5001)
+- Platform-specific variables based on your project type
+
+## Common Use Cases
+
+### Development with HTTPS
+
+For Vite projects:
+
+```bash
+refine dev --https
+```
+
+### Open Browser Automatically
+
+For Vite projects:
+
+```bash
+refine dev --open
+```
+
+### Clear Cache on Restart
+
+For Next.js projects:
+
+```bash
+refine dev --clean
+```
+
+### Development on Specific Network Interface
+
+```bash
+refine dev --host 0.0.0.0 --port 3000
+```
+
+## Package Manager Scripts
+
+Add to your `package.json`:
+
+```json package.json
+{
+  "scripts": {
+    "dev": "refine dev",
+    "dev:clean": "refine dev --clean",
+    "dev:prod": "refine dev --devtools false"
+  }
+}
+```
+
+Run with:
+
+<CodeGroup>
+
+```bash npm
+npm run dev
+```
+
+```bash yarn
+yarn dev
+```
+
+```bash pnpm
+pnpm dev
+```
+
+</CodeGroup>
+
+## Troubleshooting
+
+### Port Already in Use
+
+If port 5173 (or your default port) is occupied:
+
+```bash
+refine dev --port 3001
+```
+
+### Devtools Won't Start
+
+Check if Devtools is installed:
+
+```bash
+npm list @refinedev/devtools-server
+```
+
+Install if missing:
+
+```bash
+npm install @refinedev/devtools-server
+```
+
+### HMR Not Working
+
+If hot module replacement isn't working:
+
+1. Clear your build cache
+2. Restart the dev server
+3. Check for errors in the console
+
+### Slow Startup
+
+For faster startup on large projects:
+
+- Disable Devtools: `refine dev --devtools false`
+- Use Turbopack (Next.js): `refine dev --turbo`
+- Optimize Vite config
+
+## Next Steps
+
+- [Build for production](/cli/build)
+- [Add resources to your app](/cli/add)
+- [Update Refine packages](/cli/update)

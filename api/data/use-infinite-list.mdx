@@ -1,0 +1,504 @@
+---
+title: useInfiniteList
+description: API reference for the useInfiniteList data hook
+---
+
+`useInfiniteList` is a modified version of TanStack Query's `useInfiniteQuery` for retrieving items from a resource with infinite scrolling/pagination support.
+
+It uses the `getList` method from the `dataProvider`.
+
+## Usage
+
+```tsx
+import { useInfiniteList } from "@refinedev/core";
+
+interface IProduct {
+  id: number;
+  name: string;
+  price: number;
+}
+
+const productList = useInfiniteList<IProduct>({
+  resource: "products",
+  pagination: {
+    current: 1,
+    pageSize: 10,
+  },
+});
+
+const { data, hasNextPage, fetchNextPage } = productList.query;
+```
+
+## Parameters
+
+<ParamField path="resource" type="string" required>
+  Resource name for API data interactions.
+</ParamField>
+
+<ParamField path="pagination" type="Pagination">
+  Pagination configuration for the query.
+  
+  <Expandable title="properties">
+    <ParamField path="currentPage" type="number" default="1">
+      Initial page index
+    </ParamField>
+    
+    <ParamField path="pageSize" type="number" default="10">
+      Initial number of items per page
+    </ParamField>
+    
+    <ParamField path="mode" type="'client' | 'server' | 'off'" default="'server'">
+      Whether to use server side pagination or not
+    </ParamField>
+  </Expandable>
+</ParamField>
+
+<ParamField path="sorters" type="CrudSort[]">
+  Sorter parameters for ordering results.
+  
+  <Expandable title="CrudSort properties">
+    <ParamField path="field" type="string" required>
+      Field name to sort by
+    </ParamField>
+    
+    <ParamField path="order" type="'asc' | 'desc'" required>
+      Sort order
+    </ParamField>
+  </Expandable>
+</ParamField>
+
+<ParamField path="filters" type="CrudFilter[]">
+  Filter parameters for narrowing down results.
+  
+  <Expandable title="LogicalFilter properties">
+    <ParamField path="field" type="string" required>
+      Field name to filter
+    </ParamField>
+    
+    <ParamField path="operator" type="CrudOperators" required>
+      Filter operator: `eq`, `ne`, `lt`, `gt`, `lte`, `gte`, `in`, `nin`, `contains`, etc.
+    </ParamField>
+    
+    <ParamField path="value" type="any" required>
+      Value to filter by
+    </ParamField>
+  </Expandable>
+</ParamField>
+
+<ParamField path="meta" type="MetaQuery">
+  Meta data for the dataProvider. Can be used to pass additional parameters to data provider methods.
+</ParamField>
+
+<ParamField path="dataProviderName" type="string">
+  If there is more than one `dataProvider`, you should specify which one to use.
+</ParamField>
+
+<ParamField path="queryOptions" type="UseInfiniteQueryOptions">
+  TanStack Query's `useInfiniteQuery` options.
+  
+  <Expandable title="common options">
+    <ParamField path="enabled" type="boolean">
+      Enable/disable the query
+    </ParamField>
+    
+    <ParamField path="refetchOnWindowFocus" type="boolean">
+      Refetch on window focus
+    </ParamField>
+    
+    <ParamField path="staleTime" type="number">
+      Time in milliseconds after data is considered stale
+    </ParamField>
+    
+    <ParamField path="initialPageParam" type="number">
+      Initial page parameter value
+    </ParamField>
+    
+    <ParamField path="getNextPageParam" type="(lastPage) => number | undefined">
+      Custom function to determine the next page parameter. By default, uses built-in pagination logic.
+    </ParamField>
+  </Expandable>
+</ParamField>
+
+<ParamField path="successNotification" type="OpenNotificationParams | false | ((data, params) => OpenNotificationParams | false)">
+  Success notification configuration. Set to `false` to disable.
+</ParamField>
+
+<ParamField path="errorNotification" type="OpenNotificationParams | false | ((error, params) => OpenNotificationParams | false)">
+  Error notification configuration. Set to `false` to disable.
+</ParamField>
+
+<ParamField path="liveMode" type="'auto' | 'manual' | 'off'">
+  Live/Realtime mode configuration.
+</ParamField>
+
+<ParamField path="onLiveEvent" type="(event) => void">
+  Callback to handle live events.
+</ParamField>
+
+<ParamField path="liveParams" type="object">
+  Additional parameters for live queries.
+</ParamField>
+
+<ParamField path="onSuccess" type="(data: InfiniteData<GetListResponse<TData>>) => void">
+  Callback function called on successful query.
+</ParamField>
+
+<ParamField path="onError" type="(error: TError) => void">
+  Callback function called on failed query.
+</ParamField>
+
+<ParamField path="overtimeOptions" type="UseLoadingOvertimeOptionsProps">
+  Configuration for loading overtime behavior.
+</ParamField>
+
+## Return Values
+
+<ResponseField name="result" type="object">
+  Simplified result object.
+  
+  <Expandable title="properties">
+    <ResponseField name="data" type="InfiniteData<GetListResponse<TData>> | undefined">
+      All pages of data
+    </ResponseField>
+    
+    <ResponseField name="hasNextPage" type="boolean | undefined">
+      Whether there is a next page available
+    </ResponseField>
+    
+    <ResponseField name="hasPreviousPage" type="boolean | undefined">
+      Whether there is a previous page available
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+<ResponseField name="query" type="UseInfiniteQueryResult">
+  TanStack Query's `useInfiniteQuery` return object.
+  
+  <Expandable title="common properties">
+    <ResponseField name="data" type="InfiniteData<GetListResponse<TData>>">
+      All pages of data with pagination info
+    </ResponseField>
+    
+    <ResponseField name="isLoading" type="boolean">
+      Loading state (true on initial load)
+    </ResponseField>
+    
+    <ResponseField name="isFetching" type="boolean">
+      Fetching state (true on any fetch including refetch)
+    </ResponseField>
+    
+    <ResponseField name="isFetchingNextPage" type="boolean">
+      Whether the next page is being fetched
+    </ResponseField>
+    
+    <ResponseField name="isFetchingPreviousPage" type="boolean">
+      Whether the previous page is being fetched
+    </ResponseField>
+    
+    <ResponseField name="isError" type="boolean">
+      Error state
+    </ResponseField>
+    
+    <ResponseField name="error" type="TError | null">
+      Error object if the query failed
+    </ResponseField>
+    
+    <ResponseField name="hasNextPage" type="boolean">
+      Whether there are more pages to fetch
+    </ResponseField>
+    
+    <ResponseField name="hasPreviousPage" type="boolean">
+      Whether there are previous pages
+    </ResponseField>
+    
+    <ResponseField name="fetchNextPage" type="() => Promise<InfiniteQueryObserverResult>">
+      Function to fetch the next page
+    </ResponseField>
+    
+    <ResponseField name="fetchPreviousPage" type="() => Promise<InfiniteQueryObserverResult>">
+      Function to fetch the previous page
+    </ResponseField>
+    
+    <ResponseField name="refetch" type="() => Promise<InfiniteQueryObserverResult>">
+      Function to refetch all pages
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+<ResponseField name="overtime" type="object">
+  Loading overtime information.
+  
+  <Expandable title="properties">
+    <ResponseField name="elapsedTime" type="number">
+      Elapsed time in milliseconds
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+## Examples
+
+### Basic Infinite Scroll
+
+```tsx
+import { useInfiniteList } from "@refinedev/core";
+
+const { query } = useInfiniteList({
+  resource: "posts",
+  pagination: {
+    pageSize: 10,
+  },
+});
+
+const { data, fetchNextPage, hasNextPage, isFetchingNextPage } = query;
+
+// Flatten all pages into a single array
+const allPosts = data?.pages.flatMap((page) => page.data) ?? [];
+
+return (
+  <div>
+    {allPosts.map((post) => (
+      <div key={post.id}>{post.title}</div>
+    ))}
+    
+    {hasNextPage && (
+      <button
+        onClick={() => fetchNextPage()}
+        disabled={isFetchingNextPage}
+      >
+        {isFetchingNextPage ? "Loading..." : "Load More"}
+      </button>
+    )}
+  </div>
+);
+```
+
+### Infinite Scroll with Intersection Observer
+
+```tsx
+import { useInfiniteList } from "@refinedev/core";
+import { useEffect, useRef } from "react";
+
+const ProductList = () => {
+  const { query } = useInfiniteList({
+    resource: "products",
+    pagination: { pageSize: 20 },
+  });
+
+  const { data, fetchNextPage, hasNextPage, isFetchingNextPage } = query;
+  const loadMoreRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!hasNextPage || isFetchingNextPage) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0].isIntersecting) {
+          fetchNextPage();
+        }
+      },
+      { threshold: 1 }
+    );
+
+    const currentRef = loadMoreRef.current;
+    if (currentRef) {
+      observer.observe(currentRef);
+    }
+
+    return () => {
+      if (currentRef) {
+        observer.unobserve(currentRef);
+      }
+    };
+  }, [hasNextPage, isFetchingNextPage, fetchNextPage]);
+
+  const allProducts = data?.pages.flatMap((page) => page.data) ?? [];
+
+  return (
+    <div>
+      {allProducts.map((product) => (
+        <div key={product.id}>{product.name}</div>
+      ))}
+      
+      <div ref={loadMoreRef}>
+        {isFetchingNextPage && <div>Loading more...</div>}
+      </div>
+    </div>
+  );
+};
+```
+
+### With Filters and Sorting
+
+```tsx
+const { query } = useInfiniteList({
+  resource: "posts",
+  pagination: { pageSize: 10 },
+  filters: [
+    {
+      field: "status",
+      operator: "eq",
+      value: "published",
+    },
+  ],
+  sorters: [
+    {
+      field: "createdAt",
+      order: "desc",
+    },
+  ],
+});
+```
+
+### Accessing Page Information
+
+```tsx
+const { query } = useInfiniteList({
+  resource: "posts",
+  pagination: { pageSize: 10 },
+});
+
+const { data } = query;
+
+// Access individual pages
+data?.pages.forEach((page, index) => {
+  console.log(`Page ${index + 1}:`, page.data);
+  console.log(`Total:`, page.total);
+  console.log(`Pagination:`, page.pagination);
+});
+
+// Get total number of items across all pages
+const totalItems = data?.pages[0]?.total;
+
+// Get all items flattened
+const allItems = data?.pages.flatMap((page) => page.data) ?? [];
+```
+
+### Virtual Scrolling with TanStack Virtual
+
+```tsx
+import { useInfiniteList } from "@refinedev/core";
+import { useVirtualizer } from "@tanstack/react-virtual";
+import { useRef } from "react";
+
+const VirtualList = () => {
+  const { query } = useInfiniteList({
+    resource: "posts",
+    pagination: { pageSize: 50 },
+  });
+
+  const { data, fetchNextPage, hasNextPage } = query;
+  const allRows = data?.pages.flatMap((page) => page.data) ?? [];
+
+  const parentRef = useRef<HTMLDivElement>(null);
+
+  const rowVirtualizer = useVirtualizer({
+    count: hasNextPage ? allRows.length + 1 : allRows.length,
+    getScrollElement: () => parentRef.current,
+    estimateSize: () => 50,
+    overscan: 5,
+  });
+
+  useEffect(() => {
+    const [lastItem] = [...rowVirtualizer.getVirtualItems()].reverse();
+
+    if (!lastItem) return;
+
+    if (
+      lastItem.index >= allRows.length - 1 &&
+      hasNextPage &&
+      !query.isFetchingNextPage
+    ) {
+      fetchNextPage();
+    }
+  }, [
+    hasNextPage,
+    fetchNextPage,
+    allRows.length,
+    query.isFetchingNextPage,
+    rowVirtualizer.getVirtualItems(),
+  ]);
+
+  return (
+    <div ref={parentRef} style={{ height: "600px", overflow: "auto" }}>
+      <div
+        style={{
+          height: `${rowVirtualizer.getTotalSize()}px`,
+          position: "relative",
+        }}
+      >
+        {rowVirtualizer.getVirtualItems().map((virtualRow) => {
+          const isLoaderRow = virtualRow.index > allRows.length - 1;
+          const post = allRows[virtualRow.index];
+
+          return (
+            <div
+              key={virtualRow.index}
+              style={{
+                position: "absolute",
+                top: 0,
+                left: 0,
+                width: "100%",
+                height: `${virtualRow.size}px`,
+                transform: `translateY(${virtualRow.start}px)`,
+              }}
+            >
+              {isLoaderRow ? "Loading..." : post.title}
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+};
+```
+
+### Refetching All Pages
+
+```tsx
+const { query } = useInfiniteList({
+  resource: "posts",
+});
+
+const handleRefresh = () => {
+  query.refetch(); // Refetches all loaded pages
+};
+```
+
+## Type Parameters
+
+- `TQueryFnData` - Result data type returned by the query function. Extends `BaseRecord`.
+- `TError` - Custom error type that extends `HttpError`.
+- `TData` - Result data type returned by the `select` function. Extends `BaseRecord`. Defaults to `TQueryFnData`.
+
+## FAQ
+
+<AccordionGroup>
+  <Accordion title="How do I get all items across all pages?">
+    Flatten the pages array:
+    
+    ```tsx
+    const allItems = data?.pages.flatMap((page) => page.data) ?? [];
+    ```
+  </Accordion>
+  
+  <Accordion title="How do I implement 'Load More' button vs automatic infinite scroll?">
+    - **Load More Button**: Call `fetchNextPage()` on button click
+    - **Automatic Scroll**: Use Intersection Observer to detect when user scrolls near the bottom
+  </Accordion>
+  
+  <Accordion title="Can I use this with virtual scrolling?">
+    Yes, combine with `@tanstack/react-virtual` for efficient rendering of large lists. See the virtual scrolling example above.
+  </Accordion>
+  
+  <Accordion title="How do I get the total count of items?">
+    Access the `total` from the first page:
+    
+    ```tsx
+    const totalCount = data?.pages[0]?.total;
+    ```
+  </Accordion>
+  
+  <Accordion title="What happens when I refetch?">
+    Calling `refetch()` will refetch all currently loaded pages, not just the first page.
+  </Accordion>
+</AccordionGroup>

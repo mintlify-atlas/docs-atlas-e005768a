@@ -1,0 +1,343 @@
+---
+title: Architecture Overview
+description: Understanding Refine's architecture and design principles
+---
+
+Refine is built on a modular, provider-based architecture that separates concerns and enables maximum flexibility. At its core, Refine acts as a coordination layer between your UI components and various backend services through a well-defined provider system.
+
+## Core Architecture
+
+Refine's architecture is composed of several key layers:
+
+```mermaid
+graph TB
+    A[Refine Component] --> B[Provider Layer]
+    B --> C[Data Provider]
+    B --> D[Auth Provider]
+    B --> E[Access Control Provider]
+    B --> F[Router Provider]
+    B --> G[Notification Provider]
+    B --> H[i18n Provider]
+    B --> I[Live Provider]
+    B --> J[Audit Log Provider]
+    
+    C --> K[Backend API]
+    D --> L[Auth Service]
+    E --> M[Permission Service]
+    
+    N[React Query] --> C
+    O[Context API] --> B
+    
+    P[Hooks Layer] --> B
+    Q[Components] --> P
+    
+    style A fill:#4F46E5
+    style B fill:#10B981
+    style K fill:#F59E0B
+```
+
+## Component Hierarchy
+
+The `<Refine>` component is the root of your application and initializes all provider contexts:
+
+```tsx
+import { Refine } from "@refinedev/core";
+import { dataProvider } from "./providers/data";
+import { authProvider } from "./providers/auth";
+
+function App() {
+  return (
+    <Refine
+      dataProvider={dataProvider}
+      authProvider={authProvider}
+      resources={[
+        {
+          name: "posts",
+          list: "/posts",
+          create: "/posts/create",
+          edit: "/posts/edit/:id",
+          show: "/posts/show/:id",
+        },
+      ]}
+      options={{
+        syncWithLocation: true,
+        warnWhenUnsavedChanges: true,
+      }}
+    >
+      {/* Your app routes and components */}
+    </Refine>
+  );
+}
+```
+
+The `<Refine>` component creates a nested context provider structure:
+
+```tsx
+// Simplified internal structure from packages/core/src/components/containers/refine/index.tsx
+<QueryClientProvider>
+  <NotificationContextProvider>
+    <AuthProviderContextProvider>
+      <DataContextProvider>
+        <LiveContextProvider>
+          <RouterContextProvider>
+            <ResourceContextProvider>
+              <I18nContextProvider>
+                <AccessControlContextProvider>
+                  <AuditLogContextProvider>
+                    <UndoableQueueContextProvider>
+                      <RefineContextProvider>
+                        <UnsavedWarnContextProvider>
+                          {children}
+                        </UnsavedWarnContextProvider>
+                      </RefineContextProvider>
+                    </UndoableQueueContextProvider>
+                  </AuditLogContextProvider>
+                </AccessControlContextProvider>
+              </I18nContextProvider>
+            </ResourceContextProvider>
+          </RouterContextProvider>
+        </LiveContextProvider>
+      </DataContextProvider>
+    </AuthProviderContextProvider>
+  </NotificationContextProvider>
+</QueryClientProvider>
+```
+
+<Note>
+This nested structure ensures that all Refine hooks have access to the necessary contexts throughout your application.
+</Note>
+
+## Provider System
+
+Providers are the core abstraction in Refine. Each provider implements a specific interface that Refine uses to interact with external services:
+
+### Provider Types
+
+| Provider | Purpose | Required |
+|----------|---------|----------|
+| **Data Provider** | CRUD operations and API communication | Yes |
+| **Auth Provider** | Authentication and authorization | No |
+| **Router Provider** | Routing and navigation | No |
+| **Access Control Provider** | Permission-based access control | No |
+| **Notification Provider** | User notifications | No |
+| **i18n Provider** | Internationalization | No |
+| **Live Provider** | Real-time updates | No |
+| **Audit Log Provider** | Change tracking and logging | No |
+
+<Info>
+Only the **Data Provider** is required. All other providers are optional and add specific capabilities to your application.
+</Info>
+
+## React Query Integration
+
+Refine leverages **TanStack Query (React Query)** for all data management:
+
+- **Query management**: All data fetching hooks (`useList`, `useOne`, etc.) return React Query results
+- **Caching**: Automatic caching with intelligent cache key generation
+- **Optimistic updates**: Built-in support for optimistic UI updates
+- **Background refetching**: Automatic data synchronization
+- **Invalidation**: Smart query invalidation on mutations
+
+```tsx
+import { useList } from "@refinedev/core";
+
+function PostList() {
+  const { query, result } = useList({
+    resource: "posts",
+    pagination: { current: 1, pageSize: 10 },
+  });
+
+  // query is a React Query result with isLoading, error, etc.
+  // result contains { data: Post[], total: number }
+  
+  return (
+    <div>
+      {query.isLoading && <div>Loading...</div>}
+      {result.data.map((post) => (
+        <div key={post.id}>{post.title}</div>
+      ))}
+    </div>
+  );
+}
+```
+
+## Hooks Layer
+
+Refine provides a comprehensive set of hooks that abstract common operations:
+
+### Data Hooks
+- `useList` - Fetch lists with pagination, filtering, sorting
+- `useOne` - Fetch single records
+- `useCreate` - Create new records
+- `useUpdate` - Update existing records
+- `useDelete` - Delete records
+- `useCustom` - Custom API calls
+
+### Auth Hooks
+- `useLogin` - Handle login
+- `useLogout` - Handle logout
+- `useIsAuthenticated` - Check authentication status
+- `useGetIdentity` - Get current user identity
+- `usePermissions` - Get user permissions
+
+### UI Hooks
+- `useTable` - Table state management
+- `useForm` - Form state management
+- `useModal` - Modal state management
+- `useDrawer` - Drawer state management
+
+### Navigation Hooks
+- `useGo` - Programmatic navigation
+- `useBack` - Navigate back
+- `useParsed` - Parse current route
+- `useResource` - Get current resource
+
+## Mutation Modes
+
+Refine supports three mutation modes that affect how UI updates are handled:
+
+```tsx
+<Refine
+  options={{
+    mutationMode: "optimistic", // or "pessimistic" or "undoable"
+  }}
+>
+```
+
+### Pessimistic (Default)
+Waits for the server response before updating the UI:
+
+```mermaid
+sequenceDiagram
+    User->>UI: Click Save
+    UI->>API: Send Request
+    API->>UI: Response
+    UI->>User: Update Interface
+```
+
+### Optimistic
+Updates UI immediately, rolls back on error:
+
+```mermaid
+sequenceDiagram
+    User->>UI: Click Save
+    UI->>User: Update Interface Immediately
+    UI->>API: Send Request
+    API->>UI: Response
+    alt Success
+        UI->>User: Keep Changes
+    else Error
+        UI->>User: Rollback Changes
+    end
+```
+
+### Undoable
+Updates UI immediately with undo option:
+
+```mermaid
+sequenceDiagram
+    User->>UI: Click Save
+    UI->>User: Update Interface + Show Undo
+    User->>UI: Wait or Click Undo
+    alt Timeout (No Undo)
+        UI->>API: Send Request
+    else User Clicks Undo
+        UI->>User: Rollback Changes
+    end
+```
+
+<Tip>
+Use **optimistic** mode for better perceived performance, **undoable** for operations that users might want to reverse, and **pessimistic** when you need guaranteed server confirmation.
+</Tip>
+
+## Resource System
+
+Resources represent the entities in your application (posts, users, products, etc.). They define:
+
+- **Name**: Identifier used in API calls
+- **Routes**: Paths for list, create, edit, show pages
+- **Meta**: Additional configuration (labels, icons, permissions, etc.)
+
+```tsx
+resources={[
+  {
+    name: "posts",
+    list: "/posts",
+    create: "/posts/create",
+    edit: "/posts/edit/:id",
+    show: "/posts/show/:id",
+    meta: {
+      label: "Blog Posts",
+      icon: <PostIcon />,
+      canDelete: true,
+    },
+  },
+]}
+```
+
+## Type Safety
+
+Refine is built with TypeScript and provides full type inference:
+
+```tsx
+import { BaseRecord, useList } from "@refinedev/core";
+
+interface IPost extends BaseRecord {
+  id: number;
+  title: string;
+  content: string;
+  status: "draft" | "published";
+}
+
+function PostList() {
+  // result.data is typed as IPost[]
+  const { result } = useList<IPost>({
+    resource: "posts",
+  });
+
+  return result.data.map((post) => (
+    <div key={post.id}>
+      <h2>{post.title}</h2> {/* TypeScript knows about title */}
+      <p>{post.status}</p> {/* Autocomplete for "draft" | "published" */}
+    </div>
+  ));
+}
+```
+
+## Extension Points
+
+Refine is designed to be extended:
+
+1. **Custom Providers**: Implement provider interfaces for any backend
+2. **Custom Hooks**: Build on top of Refine's primitives
+3. **Meta Fields**: Pass custom data through the meta object
+4. **Custom Queries**: Use `useCustom` for non-CRUD operations
+
+```tsx
+// Custom hook example
+import { useCustom } from "@refinedev/core";
+
+function useStatistics() {
+  return useCustom({
+    url: `${API_URL}/statistics`,
+    method: "get",
+  });
+}
+```
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="Providers" href="/concepts/providers">
+    Learn about the provider system in detail
+  </Card>
+  <Card title="Resources" href="/concepts/resources">
+    Understand how resources work
+  </Card>
+  <Card title="Data Fetching" href="/concepts/data-fetching">
+    Deep dive into data management
+  </Card>
+  <Card title="Routing" href="/concepts/routing">
+    Explore the routing system
+  </Card>
+</CardGroup>

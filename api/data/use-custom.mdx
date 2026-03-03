@@ -1,0 +1,457 @@
+---
+title: useCustom
+description: API reference for the useCustom data hook
+---
+
+`useCustom` is a modified version of TanStack Query's `useQuery` for custom requests that don't fit into the standard CRUD operations.
+
+It uses the `custom` method from the `dataProvider`.
+
+## Usage
+
+```tsx
+import { useCustom } from "@refinedev/core";
+
+interface IStatistics {
+  totalSales: number;
+  totalOrders: number;
+  averageOrderValue: number;
+}
+
+const statistics = useCustom<IStatistics>({
+  url: "https://api.example.com/statistics",
+  method: "get",
+});
+```
+
+## Parameters
+
+<ParamField path="url" type="string" required>
+  The URL endpoint for the custom request.
+</ParamField>
+
+<ParamField path="method" type="'get' | 'delete' | 'head' | 'options' | 'post' | 'put' | 'patch'" required>
+  HTTP method for the request.
+</ParamField>
+
+<ParamField path="config" type="UseCustomConfig">
+  Configuration for the request.
+  
+  <Expandable title="properties">
+    <ParamField path="sorters" type="CrudSort[]">
+      Sorter parameters
+    </ParamField>
+    
+    <ParamField path="filters" type="CrudFilter[]">
+      Filter parameters
+    </ParamField>
+    
+    <ParamField path="query" type="TQuery">
+      Query parameters to be sent with the request
+    </ParamField>
+    
+    <ParamField path="payload" type="TPayload">
+      Request body/payload
+    </ParamField>
+    
+    <ParamField path="headers" type="Record<string, string>">
+      Custom headers for the request
+    </ParamField>
+  </Expandable>
+</ParamField>
+
+<ParamField path="meta" type="MetaQuery">
+  Meta data for the dataProvider. Can be used to pass additional parameters to data provider methods.
+</ParamField>
+
+<ParamField path="dataProviderName" type="string">
+  If there is more than one `dataProvider`, you should specify which one to use.
+</ParamField>
+
+<ParamField path="queryOptions" type="UseQueryOptions">
+  TanStack Query's `useQuery` options.
+  
+  <Expandable title="common options">
+    <ParamField path="enabled" type="boolean">
+      Enable/disable the query
+    </ParamField>
+    
+    <ParamField path="refetchOnWindowFocus" type="boolean">
+      Refetch on window focus
+    </ParamField>
+    
+    <ParamField path="staleTime" type="number">
+      Time in milliseconds after data is considered stale
+    </ParamField>
+    
+    <ParamField path="select" type="(data: CustomResponse<TQueryFnData>) => CustomResponse<TData>">
+      Transform the data returned by the query
+    </ParamField>
+    
+    <ParamField path="queryKey" type="QueryKey">
+      Custom query key (optional)
+    </ParamField>
+    
+    <ParamField path="queryFn" type="QueryFunction">
+      Custom query function (optional)
+    </ParamField>
+  </Expandable>
+</ParamField>
+
+<ParamField path="successNotification" type="OpenNotificationParams | false | ((data, config) => OpenNotificationParams | false)">
+  Success notification configuration. Set to `false` to disable.
+</ParamField>
+
+<ParamField path="errorNotification" type="OpenNotificationParams | false | ((error, config) => OpenNotificationParams | false)">
+  Error notification configuration. Set to `false` to disable.
+</ParamField>
+
+<ParamField path="overtimeOptions" type="UseLoadingOvertimeOptionsProps">
+  Configuration for loading overtime behavior.
+</ParamField>
+
+## Return Values
+
+<ResponseField name="result" type="object">
+  Simplified result object.
+  
+  <Expandable title="properties">
+    <ResponseField name="data" type="TData">
+      The response data
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+<ResponseField name="query" type="QueryObserverResult">
+  TanStack Query's `useQuery` return object.
+  
+  <Expandable title="common properties">
+    <ResponseField name="data" type="CustomResponse<TData>">
+      Full response data including metadata
+    </ResponseField>
+    
+    <ResponseField name="isLoading" type="boolean">
+      Loading state (true on initial load)
+    </ResponseField>
+    
+    <ResponseField name="isFetching" type="boolean">
+      Fetching state (true on any fetch including refetch)
+    </ResponseField>
+    
+    <ResponseField name="isError" type="boolean">
+      Error state
+    </ResponseField>
+    
+    <ResponseField name="error" type="TError | null">
+      Error object if the query failed
+    </ResponseField>
+    
+    <ResponseField name="refetch" type="() => Promise<QueryObserverResult>">
+      Function to manually refetch
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+<ResponseField name="overtime" type="object">
+  Loading overtime information.
+  
+  <Expandable title="properties">
+    <ResponseField name="elapsedTime" type="number">
+      Elapsed time in milliseconds
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+## Examples
+
+### Basic GET Request
+
+```tsx
+import { useCustom } from "@refinedev/core";
+
+const { result, query } = useCustom({
+  url: "https://api.example.com/statistics",
+  method: "get",
+});
+
+const statistics = result.data;
+```
+
+### POST Request with Payload
+
+```tsx
+const { result } = useCustom({
+  url: "https://api.example.com/calculate",
+  method: "post",
+  config: {
+    payload: {
+      values: [1, 2, 3, 4, 5],
+      operation: "sum",
+    },
+  },
+});
+```
+
+### With Query Parameters
+
+```tsx
+const { result } = useCustom({
+  url: "https://api.example.com/search",
+  method: "get",
+  config: {
+    query: {
+      q: "refine",
+      page: 1,
+      limit: 10,
+    },
+  },
+});
+```
+
+### With Custom Headers
+
+```tsx
+const { result } = useCustom({
+  url: "https://api.example.com/data",
+  method: "get",
+  config: {
+    headers: {
+      "X-API-Key": "your-api-key",
+      "Content-Type": "application/json",
+    },
+  },
+});
+```
+
+### With Filters and Sorters
+
+```tsx
+const { result } = useCustom({
+  url: "https://api.example.com/custom-list",
+  method: "post",
+  config: {
+    filters: [
+      {
+        field: "status",
+        operator: "eq",
+        value: "active",
+      },
+    ],
+    sorters: [
+      {
+        field: "createdAt",
+        order: "desc",
+      },
+    ],
+  },
+});
+```
+
+### Conditional Fetching
+
+```tsx
+const [userId, setUserId] = useState<number>();
+
+const { result } = useCustom({
+  url: `https://api.example.com/users/${userId}/stats`,
+  method: "get",
+  queryOptions: {
+    enabled: !!userId,
+  },
+});
+```
+
+### With Data Transformation
+
+```tsx
+const { result } = useCustom({
+  url: "https://api.example.com/data",
+  method: "get",
+  queryOptions: {
+    select: (data) => ({
+      ...data,
+      data: {
+        ...data.data,
+        formattedDate: new Date(data.data.timestamp).toLocaleString(),
+      },
+    }),
+  },
+});
+```
+
+### Multiple Data Providers
+
+```tsx
+const { result } = useCustom({
+  url: "/analytics/report",
+  method: "get",
+  dataProviderName: "analytics-api",
+});
+```
+
+### Fetching External API
+
+```tsx
+interface IGitHubUser {
+  login: string;
+  name: string;
+  avatar_url: string;
+  public_repos: number;
+}
+
+const { result } = useCustom<IGitHubUser>({
+  url: "https://api.github.com/users/refinedev",
+  method: "get",
+  config: {
+    headers: {
+      Accept: "application/vnd.github.v3+json",
+    },
+  },
+});
+
+const user = result.data;
+```
+
+### Aggregation or Analytics Query
+
+```tsx
+interface ISalesAnalytics {
+  totalRevenue: number;
+  orderCount: number;
+  topProducts: Array<{ id: number; name: string; sales: number }>;
+}
+
+const { result } = useCustom<ISalesAnalytics>({
+  url: "https://api.example.com/analytics/sales",
+  method: "post",
+  config: {
+    payload: {
+      startDate: "2024-01-01",
+      endDate: "2024-12-31",
+      groupBy: "month",
+    },
+  },
+});
+```
+
+### GraphQL Query
+
+```tsx
+const { result } = useCustom({
+  url: "https://api.example.com/graphql",
+  method: "post",
+  config: {
+    payload: {
+      query: `
+        query GetUser($id: ID!) {
+          user(id: $id) {
+            id
+            name
+            email
+          }
+        }
+      `,
+      variables: {
+        id: "123",
+      },
+    },
+  },
+});
+```
+
+### With Error Handling
+
+```tsx
+const { result, query } = useCustom({
+  url: "https://api.example.com/data",
+  method: "get",
+});
+
+if (query.isLoading) {
+  return <div>Loading...</div>;
+}
+
+if (query.isError) {
+  return <div>Error: {query.error.message}</div>;
+}
+
+return <div>{JSON.stringify(result.data, null, 2)}</div>;
+```
+
+### Manual Refetch
+
+```tsx
+const { result, query } = useCustom({
+  url: "https://api.example.com/data",
+  method: "get",
+});
+
+const handleRefresh = () => {
+  query.refetch();
+};
+
+return (
+  <div>
+    <button onClick={handleRefresh}>Refresh</button>
+    <pre>{JSON.stringify(result.data, null, 2)}</pre>
+  </div>
+);
+```
+
+## Type Parameters
+
+- `TQueryFnData` - Result data type returned by the query function. Extends `BaseRecord`.
+- `TError` - Custom error type that extends `HttpError`.
+- `TQuery` - Type of query parameters.
+- `TPayload` - Type of request payload/body.
+- `TData` - Result data type returned by the `select` function. Extends `BaseRecord`. Defaults to `TQueryFnData`.
+
+## FAQ
+
+<AccordionGroup>
+  <Accordion title="When should I use useCustom instead of other hooks?">
+    Use `useCustom` when:
+    - You need to call a custom endpoint that doesn't fit CRUD operations
+    - You're fetching aggregated data or analytics
+    - You're calling external/third-party APIs
+    - You need custom request/response handling
+  </Accordion>
+  
+  <Accordion title="How do I send request body with GET request?">
+    GET requests typically don't have a body. Use `query` for query parameters:
+    
+    ```tsx
+    useCustom({
+      url: "/api/data",
+      method: "get",
+      config: {
+        query: { filter: "active" },
+      },
+    });
+    ```
+  </Accordion>
+  
+  <Accordion title="Can I use this for mutations?">
+    For read operations, use `useCustom`. For mutations (POST/PUT/PATCH/DELETE that modify data), consider using `useCustomMutation` instead for better semantics and automatic invalidation support.
+  </Accordion>
+  
+  <Accordion title="Does this support the dataProvider's custom method?">
+    Yes, `useCustom` uses the `custom` method from your dataProvider. Make sure your dataProvider implements this method.
+  </Accordion>
+  
+  <Accordion title="How do I handle authentication?">
+    Authentication is typically handled by your dataProvider or HTTP client. You can also pass custom headers:
+    
+    ```tsx
+    useCustom({
+      url: "/api/data",
+      method: "get",
+      config: {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      },
+    });
+    ```
+  </Accordion>
+</AccordionGroup>

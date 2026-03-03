@@ -1,0 +1,113 @@
+---
+title: CLI Overview
+description: Complete guide to Refine CLI for streamlining development
+---
+
+The Refine CLI is a command-line tool that streamlines the development of Refine applications. It provides commands for creating projects, running development servers, managing resources, and updating dependencies.
+
+## Installation
+
+Install the Refine CLI globally:
+
+<CodeGroup>
+
+```bash npm
+npm install -g @refinedev/cli
+```
+
+```bash yarn
+yarn global add @refinedev/cli
+```
+
+```bash pnpm
+pnpm add -g @refinedev/cli
+```
+
+</CodeGroup>
+
+Alternatively, use it directly with npx:
+
+```bash
+npx @refinedev/cli [command]
+```
+
+## Quick Start
+
+Create a new Refine project:
+
+```bash
+npm create refine-app@latest my-app
+```
+
+Navigate to your project and start the development server:
+
+```bash
+cd my-app
+refine dev
+```
+
+## Available Commands
+
+The Refine CLI provides the following commands:
+
+### Project Management
+
+- **[create](/cli/create)** - Create a new Refine application with `create-refine-app`
+- **[dev](/cli/dev)** - Start the development server
+- **[build](/cli/build)** - Build your application for production
+- **[run](/cli/run)** - Run custom scripts or commands
+- **[start](/cli/start)** - Start the production server
+
+### Code Generation
+
+- **[add](/cli/add)** - Add resources, providers, or integrations to your project
+
+### Maintenance
+
+- **[update](/cli/update)** - Update Refine packages to the latest versions
+
+## Global Options
+
+All commands support these global options:
+
+<ParamField path="-v, --version" type="boolean">
+  Output the current version of the CLI
+</ParamField>
+
+<ParamField path="-h, --help" type="boolean">
+  Output usage information for any command
+</ParamField>
+
+## Usage
+
+View available commands:
+
+```bash
+refine --help
+```
+
+View help for a specific command:
+
+```bash
+refine [command] --help
+```
+
+## Platform Support
+
+The CLI automatically detects your project type and runs the appropriate commands for:
+
+- **Vite** - Modern React development
+- **Next.js** - React framework with SSR
+- **Remix** - Full-stack React framework
+- **Craco** - Create React App with custom config
+
+You can override platform detection using the `--platform` flag on supported commands.
+
+## Node Version
+
+Refine CLI requires Node.js version 20 or higher.
+
+```bash
+node --version
+# v20.0.0 or higher
+```

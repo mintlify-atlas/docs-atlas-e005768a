@@ -1,0 +1,227 @@
+---
+title: Installation
+description: Install Refine and set up your development environment. Choose from npm, yarn, pnpm, or bun to get started with your first Refine project.
+---
+
+Refine works on any environment that can run React, including Vite, Next.js, Remix, and Create React App.
+
+The optimal way to get started with Refine is using the `create-refine-app` CLI tool or the browser-based scaffolder.
+
+## Prerequisites
+
+Before installing Refine, make sure you have the following:
+
+- **Node.js** version 20 or higher
+- A package manager: npm, yarn, pnpm, or bun
+
+<Note>
+Refine requires Node.js 20 or higher. You can check your Node.js version by running `node -v` in your terminal.
+</Note>
+
+## Quick installation
+
+The fastest way to create a new Refine project is using the `create-refine-app` CLI tool:
+
+<CodeGroup>
+```bash npm
+npm create refine-app@latest my-refine-app
+```
+
+```bash yarn
+yarn create refine-app my-refine-app
+```
+
+```bash pnpm
+pnpm create refine-app my-refine-app
+```
+
+```bash bun
+bun create refine-app my-refine-app
+```
+</CodeGroup>
+
+## Interactive setup
+
+When you run `create-refine-app`, you'll be guided through an interactive setup process:
+
+<Steps>
+  <Step title="Choose your project name">
+    Enter a name for your project directory.
+  </Step>
+  
+  <Step title="Select your platform">
+    Choose your preferred development platform:
+    - **Vite** - Fast, modern build tool (recommended)
+    - **Next.js** - React framework with SSR support
+    - **Remix** - Full-stack React framework
+  </Step>
+  
+  <Step title="Pick a UI framework">
+    Select a UI library or go headless:
+    - **Headless** - Build your own UI with complete freedom
+    - **Ant Design** - Enterprise-grade UI components
+    - **Material UI** - Google's Material Design components
+    - **Mantine** - Modern React component library
+    - **Chakra UI** - Simple and modular component library
+  </Step>
+  
+  <Step title="Choose a data provider">
+    Select your backend integration:
+    - **REST API** - Simple REST data provider
+    - **GraphQL** - GraphQL client integration
+    - **Supabase** - Open source Firebase alternative
+    - **Strapi** - Headless CMS
+    - **NestJS** - Progressive Node.js framework
+    - And 10+ more options
+  </Step>
+  
+  <Step title="Configure authentication">
+    Choose an authentication strategy or start without auth.
+  </Step>
+  
+  <Step title="Install dependencies">
+    The CLI will automatically install all required dependencies.
+  </Step>
+</Steps>
+
+<Tip>
+You can skip the interactive prompts by providing command-line arguments. Run `npm create refine-app@latest -- --help` to see all available options.
+</Tip>
+
+## Browser-based scaffolder
+
+Prefer to preview your setup before downloading? Use Refine's browser-based scaffolder:
+
+1. Visit [refine.dev](https://refine.dev/?playground=true)
+2. Configure your project using the interactive UI
+3. Preview the generated code in real-time
+4. Download your customized project
+
+The browser scaffolder provides the same configuration options as the CLI and lets you see exactly what you're getting.
+
+## Manual installation
+
+If you prefer to add Refine to an existing React project, you can install the core package manually:
+
+<CodeGroup>
+```bash npm
+npm install @refinedev/core @tanstack/react-query
+```
+
+```bash yarn
+yarn add @refinedev/core @tanstack/react-query
+```
+
+```bash pnpm
+pnpm add @refinedev/core @tanstack/react-query
+```
+
+```bash bun
+bun add @refinedev/core @tanstack/react-query
+```
+</CodeGroup>
+
+<Note>
+Refine uses React Query (TanStack Query) for data fetching and state management, so it must be installed alongside `@refinedev/core`.
+</Note>
+
+### Additional packages
+
+Depending on your setup, you may want to install additional packages:
+
+**Data providers:**
+
+<CodeGroup>
+```bash REST API
+npm install @refinedev/simple-rest
+```
+
+```bash GraphQL
+npm install @refinedev/graphql
+```
+
+```bash Supabase
+npm install @refinedev/supabase
+```
+</CodeGroup>
+
+**Router providers:**
+
+<CodeGroup>
+```bash React Router
+npm install @refinedev/react-router react-router-dom
+```
+
+```bash Next.js
+npm install @refinedev/nextjs-router
+```
+
+```bash Remix
+npm install @refinedev/remix-router
+```
+</CodeGroup>
+
+**UI frameworks:**
+
+<CodeGroup>
+```bash Material UI
+npm install @refinedev/mui @mui/material @mui/x-data-grid
+```
+
+```bash Ant Design
+npm install @refinedev/antd antd
+```
+
+```bash Mantine
+npm install @refinedev/mantine @mantine/core @mantine/hooks
+```
+
+```bash Chakra UI
+npm install @refinedev/chakra-ui @chakra-ui/react
+```
+</CodeGroup>
+
+## Start development server
+
+Once installation is complete, navigate to your project directory and start the development server:
+
+<CodeGroup>
+```bash npm
+cd my-refine-app
+npm run dev
+```
+
+```bash yarn
+cd my-refine-app
+yarn dev
+```
+
+```bash pnpm
+cd my-refine-app
+pnpm dev
+```
+
+```bash bun
+cd my-refine-app
+bun dev
+```
+</CodeGroup>
+
+Your Refine application will be available at `http://localhost:5173` (Vite) or `http://localhost:3000` (Next.js/Remix).
+
+## What's next?
+
+<CardGroup cols={2}>
+  <Card title="Quick start tutorial" icon="rocket" href="/quickstart">
+    Build your first Refine app with a step-by-step guide
+  </Card>
+  <Card title="Project structure" icon="folder-tree" href="/project-structure">
+    Understand how Refine projects are organized
+  </Card>
+  <Card title="Core concepts" icon="lightbulb" href="/concepts">
+    Learn the fundamental concepts behind Refine
+  </Card>
+  <Card title="Data providers" icon="database" href="/data-providers">
+    Connect Refine to your backend API
+  </Card>
+</CardGroup>

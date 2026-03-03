@@ -1,0 +1,295 @@
+---
+title: useOne
+description: API reference for the useOne data hook
+---
+
+`useOne` is a modified version of TanStack Query's `useQuery` for retrieving a single record from a resource.
+
+It uses the `getOne` method from the `dataProvider`.
+
+## Usage
+
+```tsx
+import { useOne } from "@refinedev/core";
+
+interface IProduct {
+  id: number;
+  name: string;
+  price: number;
+}
+
+const product = useOne<IProduct>({
+  resource: "products",
+  id: 123,
+});
+```
+
+## Parameters
+
+<ParamField path="resource" type="string">
+  Resource name for API data interactions. If not provided, it will be inferred from the route.
+</ParamField>
+
+<ParamField path="id" type="BaseKey" required>
+  ID of the record to fetch. Can be a `string` or `number`.
+</ParamField>
+
+<ParamField path="meta" type="MetaQuery">
+  Meta data for the dataProvider. Can be used to pass additional parameters to data provider methods.
+</ParamField>
+
+<ParamField path="dataProviderName" type="string" default="default">
+  If there is more than one `dataProvider`, you should specify which one to use.
+</ParamField>
+
+<ParamField path="queryOptions" type="UseQueryOptions">
+  TanStack Query's `useQuery` options.
+  
+  <Expandable title="common options">
+    <ParamField path="enabled" type="boolean">
+      Enable/disable the query. By default, the query is enabled when both `resource` and `id` are defined.
+    </ParamField>
+    
+    <ParamField path="refetchOnWindowFocus" type="boolean">
+      Refetch on window focus
+    </ParamField>
+    
+    <ParamField path="staleTime" type="number">
+      Time in milliseconds after data is considered stale
+    </ParamField>
+    
+    <ParamField path="select" type="(data: GetOneResponse<TQueryFnData>) => GetOneResponse<TData>">
+      Transform the data returned by the query
+    </ParamField>
+    
+    <ParamField path="queryKey" type="QueryKey">
+      Custom query key (optional)
+    </ParamField>
+    
+    <ParamField path="queryFn" type="QueryFunction">
+      Custom query function (optional)
+    </ParamField>
+  </Expandable>
+</ParamField>
+
+<ParamField path="successNotification" type="OpenNotificationParams | false | ((data, params) => OpenNotificationParams | false)">
+  Success notification configuration. Set to `false` to disable.
+</ParamField>
+
+<ParamField path="errorNotification" type="OpenNotificationParams | false | ((error, params) => OpenNotificationParams | false)">
+  Error notification configuration. Set to `false` to disable.
+</ParamField>
+
+<ParamField path="liveMode" type="'auto' | 'manual' | 'off'">
+  Live/Realtime mode configuration.
+</ParamField>
+
+<ParamField path="onLiveEvent" type="(event) => void">
+  Callback to handle live events.
+</ParamField>
+
+<ParamField path="liveParams" type="object">
+  Additional parameters for live queries.
+</ParamField>
+
+<ParamField path="overtimeOptions" type="UseLoadingOvertimeOptionsProps">
+  Configuration for loading overtime behavior.
+</ParamField>
+
+## Return Values
+
+<ResponseField name="result" type="TData | undefined">
+  The fetched record data.
+</ResponseField>
+
+<ResponseField name="query" type="QueryObserverResult">
+  TanStack Query's `useQuery` return object.
+  
+  <Expandable title="common properties">
+    <ResponseField name="data" type="GetOneResponse<TData>">
+      Full response data including metadata
+    </ResponseField>
+    
+    <ResponseField name="isLoading" type="boolean">
+      Loading state (true on initial load)
+    </ResponseField>
+    
+    <ResponseField name="isFetching" type="boolean">
+      Fetching state (true on any fetch including refetch)
+    </ResponseField>
+    
+    <ResponseField name="isError" type="boolean">
+      Error state
+    </ResponseField>
+    
+    <ResponseField name="error" type="TError | null">
+      Error object if the query failed
+    </ResponseField>
+    
+    <ResponseField name="refetch" type="() => Promise<QueryObserverResult>">
+      Function to manually refetch
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+<ResponseField name="overtime" type="object">
+  Loading overtime information.
+  
+  <Expandable title="properties">
+    <ResponseField name="elapsedTime" type="number">
+      Elapsed time in milliseconds
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+## Examples
+
+### Basic Usage
+
+```tsx
+import { useOne } from "@refinedev/core";
+
+const { result, query } = useOne({
+  resource: "products",
+  id: 123,
+});
+
+const product = result; // { id: 123, name: "Product", ... }
+```
+
+### Conditional Fetching
+
+```tsx
+const [productId, setProductId] = useState<number>();
+
+const { result } = useOne({
+  resource: "products",
+  id: productId,
+  queryOptions: {
+    enabled: !!productId, // Only fetch when productId is defined
+  },
+});
+```
+
+### With Meta Data
+
+```tsx
+const { result } = useOne({
+  resource: "products",
+  id: 123,
+  meta: {
+    fields: ["id", "name", "price", "category"],
+  },
+});
+```
+
+### With Data Transformation
+
+```tsx
+const { result } = useOne({
+  resource: "products",
+  id: 123,
+  queryOptions: {
+    select: (data) => ({
+      ...data,
+      data: {
+        ...data.data,
+        displayName: `${data.data.name} - $${data.data.price}`,
+      },
+    }),
+  },
+});
+```
+
+### With Multiple Data Providers
+
+```tsx
+const { result } = useOne({
+  resource: "products",
+  id: 123,
+  dataProviderName: "apiV2",
+});
+```
+
+### Handling Loading and Error States
+
+```tsx
+const { result, query } = useOne({
+  resource: "products",
+  id: 123,
+});
+
+if (query.isLoading) {
+  return <div>Loading...</div>;
+}
+
+if (query.isError) {
+  return <div>Error: {query.error.message}</div>;
+}
+
+return (
+  <div>
+    <h1>{result?.name}</h1>
+    <p>${result?.price}</p>
+  </div>
+);
+```
+
+### Manual Refetch
+
+```tsx
+const { result, query } = useOne({
+  resource: "products",
+  id: 123,
+});
+
+const handleRefresh = () => {
+  query.refetch();
+};
+
+return (
+  <div>
+    <button onClick={handleRefresh}>Refresh</button>
+    <pre>{JSON.stringify(result, null, 2)}</pre>
+  </div>
+);
+```
+
+## Type Parameters
+
+- `TQueryFnData` - Result data type returned by the query function. Extends `BaseRecord`.
+- `TError` - Custom error type that extends `HttpError`.
+- `TData` - Result data type returned by the `select` function. Extends `BaseRecord`. Defaults to `TQueryFnData`.
+
+## FAQ
+
+<AccordionGroup>
+  <Accordion title="How do I prevent the query from running automatically?">
+    Use the `queryOptions.enabled` parameter:
+    
+    ```tsx
+    const { result } = useOne({
+      resource: "posts",
+      id: 123,
+      queryOptions: {
+        enabled: false,
+      },
+    });
+    ```
+  </Accordion>
+  
+  <Accordion title="What happens if the id is undefined?">
+    The query will be automatically disabled until `id` is defined. This prevents unnecessary API calls.
+  </Accordion>
+  
+  <Accordion title="Can I use this hook outside of a resource context?">
+    Yes, you can explicitly provide the `resource` parameter:
+    
+    ```tsx
+    const { result } = useOne({
+      resource: "products",
+      id: 123,
+    });
+    ```
+  </Accordion>
+</AccordionGroup>

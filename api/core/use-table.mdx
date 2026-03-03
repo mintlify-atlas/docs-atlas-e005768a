@@ -1,0 +1,350 @@
+---
+title: useTable
+---
+
+`useTable` allows you to get properties that are compatible with table components. All features such as sorting, filtering and pagination come out of the box.
+
+## Usage
+
+```tsx
+import { useTable } from "@refinedev/core";
+
+const { tableQuery, sorters, setSorters, filters, setFilters, currentPage, setCurrentPage, pageSize, setPageSize } = useTable({
+  resource: "posts",
+});
+```
+
+## Props
+
+<ParamField path="resource" type="string">
+  Resource name for API data interactions.
+  
+  **Default:** Resource name that it reads from route
+</ParamField>
+
+<ParamField path="pagination" type="Pagination">
+  Configuration for pagination.
+  
+  <ParamField path="pagination.currentPage" type="number" default="1">
+    Initial page index.
+  </ParamField>
+  
+  <ParamField path="pagination.pageSize" type="number" default="10">
+    Initial number of items per page.
+  </ParamField>
+  
+  <ParamField path="pagination.mode" type="'server' | 'off'" default="server">
+    Whether to use server side pagination or not.
+  </ParamField>
+</ParamField>
+
+<ParamField path="sorters" type="object">
+  Sort configuration.
+  
+  <ParamField path="sorters.initial" type="CrudSort[]">
+    Initial sorter state.
+    
+    ```tsx
+    sorters: {
+      initial: [
+        {
+          field: "createdAt",
+          order: "desc",
+        },
+      ],
+    }
+    ```
+  </ParamField>
+  
+  <ParamField path="sorters.permanent" type="CrudSort[]" default="[]">
+    Default and unchangeable sorter state.
+  </ParamField>
+  
+  <ParamField path="sorters.mode" type="'server' | 'off'" default="server">
+    Whether to use server side sorting or not.
+  </ParamField>
+</ParamField>
+
+<ParamField path="filters" type="object">
+  Filter configuration.
+  
+  <ParamField path="filters.initial" type="CrudFilter[]">
+    Initial filter state.
+    
+    ```tsx
+    filters: {
+      initial: [
+        {
+          field: "status",
+          operator: "eq",
+          value: "published",
+        },
+      ],
+    }
+    ```
+  </ParamField>
+  
+  <ParamField path="filters.permanent" type="CrudFilter[]" default="[]">
+    Default and unchangeable filter state.
+  </ParamField>
+  
+  <ParamField path="filters.defaultBehavior" type="'merge' | 'replace'" default="merge">
+    Default behavior of the `setFilters` function.
+  </ParamField>
+  
+  <ParamField path="filters.mode" type="'server' | 'off'" default="server">
+    Whether to use server side filter or not.
+  </ParamField>
+</ParamField>
+
+<ParamField path="syncWithLocation" type="boolean">
+  Sortings, filters, page index and records shown per page are tracked by browser history.
+  
+  **Default:** Value set in `<Refine />`. If a custom resource is given, it will be `false`
+</ParamField>
+
+<ParamField path="queryOptions" type="UseQueryOptions">
+  react-query's [useQuery](https://tanstack.com/query/v5/docs/framework/react/reference/useQuery) options.
+</ParamField>
+
+<ParamField path="meta" type="MetaQuery">
+  Metadata query for dataProvider.
+</ParamField>
+
+<ParamField path="dataProviderName" type="string">
+  If there is more than one `dataProvider`, you should use the `dataProviderName` that you will use.
+</ParamField>
+
+<ParamField path="successNotification" type="OpenNotificationParams | false">
+  Notification configuration for successful queries.
+</ParamField>
+
+<ParamField path="errorNotification" type="OpenNotificationParams | false">
+  Notification configuration for failed queries.
+</ParamField>
+
+<ParamField path="liveMode" type="'auto' | 'manual' | 'off'">
+  Whether to update data automatically or manually if a related live event is received.
+</ParamField>
+
+<ParamField path="onLiveEvent" type="(event: LiveEvent) => void">
+  Callback to handle live events.
+</ParamField>
+
+<ParamField path="liveParams" type="object">
+  Additional params to pass to liveProvider's subscribe method.
+</ParamField>
+
+<ParamField path="overtimeOptions" type="object">
+  Loading overtime configuration.
+  
+  <ParamField path="overtimeOptions.interval" type="number" default="1000">
+    Interval in milliseconds.
+  </ParamField>
+  
+  <ParamField path="overtimeOptions.onInterval" type="(elapsedTime: number) => void">
+    Callback to handle interval events.
+  </ParamField>
+</ParamField>
+
+## Return Values
+
+<ResponseField name="tableQuery" type="QueryObserverResult<GetListResponse<TData>, TError>">
+  Result of the react-query's useQuery.
+</ResponseField>
+
+<ResponseField name="sorters" type="CrudSort[]">
+  Current sorting state.
+</ResponseField>
+
+<ResponseField name="setSorters" type="(sorter: CrudSort[]) => void">
+  A function to set current sorting state.
+</ResponseField>
+
+<ResponseField name="filters" type="CrudFilter[]">
+  Current filters state.
+</ResponseField>
+
+<ResponseField name="setFilters" type="(filters: CrudFilter[], behavior?: 'merge' | 'replace') => void">
+  A function to set current filters state. Can also accept a setter function.
+  
+  ```tsx
+  // Replace filters
+  setFilters([{ field: "status", operator: "eq", value: "published" }], "replace");
+  
+  // Merge filters (default)
+  setFilters([{ field: "category", operator: "eq", value: "news" }]);
+  
+  // Using setter function
+  setFilters((prev) => [...prev, { field: "author", operator: "eq", value: "John" }]);
+  ```
+</ResponseField>
+
+<ResponseField name="currentPage" type="number">
+  Current page index.
+</ResponseField>
+
+<ResponseField name="setCurrentPage" type="React.Dispatch<React.SetStateAction<number>>">
+  A function to set the current page index.
+</ResponseField>
+
+<ResponseField name="pageSize" type="number">
+  Current page size.
+</ResponseField>
+
+<ResponseField name="setPageSize" type="React.Dispatch<React.SetStateAction<number>>">
+  A function to set the current page size.
+</ResponseField>
+
+<ResponseField name="pageCount" type="number">
+  Total page count calculated from total and pageSize.
+</ResponseField>
+
+<ResponseField name="result" type="object">
+  Simplified data and total values from the query.
+  
+  <ResponseField name="result.data" type="TData[]">
+    Array of data items.
+  </ResponseField>
+  
+  <ResponseField name="result.total" type="number | undefined">
+    Total count of data items.
+  </ResponseField>
+</ResponseField>
+
+<ResponseField name="createLinkForSyncWithLocation" type="(params: SyncWithLocationParams) => string">
+  Creates a link for sync with location.
+</ResponseField>
+
+<ResponseField name="overtime" type="object">
+  Overtime loading information.
+  
+  <ResponseField name="overtime.elapsedTime" type="number">
+    Elapsed time in milliseconds.
+  </ResponseField>
+</ResponseField>
+
+## Example
+
+### Basic Usage
+
+```tsx
+import { useTable } from "@refinedev/core";
+
+const PostList = () => {
+  const { 
+    tableQuery,
+    sorters,
+    setSorters,
+    filters,
+    setFilters,
+    currentPage,
+    setCurrentPage,
+    pageSize,
+    setPageSize,
+    pageCount,
+    result,
+  } = useTable({
+    resource: "posts",
+    pagination: {
+      currentPage: 1,
+      pageSize: 10,
+    },
+    sorters: {
+      initial: [
+        {
+          field: "createdAt",
+          order: "desc",
+        },
+      ],
+    },
+  });
+
+  if (tableQuery.isLoading) {
+    return <div>Loading...</div>;
+  }
+
+  return (
+    <div>
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Title</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          {result.data.map((post) => (
+            <tr key={post.id}>
+              <td>{post.id}</td>
+              <td>{post.title}</td>
+              <td>{post.status}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      
+      <div>
+        <button 
+          onClick={() => setCurrentPage(currentPage - 1)}
+          disabled={currentPage === 1}
+        >
+          Previous
+        </button>
+        <span>Page {currentPage} of {pageCount}</span>
+        <button 
+          onClick={() => setCurrentPage(currentPage + 1)}
+          disabled={currentPage === pageCount}
+        >
+          Next
+        </button>
+      </div>
+    </div>
+  );
+};
+```
+
+### With Filters
+
+```tsx
+import { useTable } from "@refinedev/core";
+
+const PostList = () => {
+  const { result, filters, setFilters } = useTable({
+    resource: "posts",
+    filters: {
+      initial: [
+        {
+          field: "status",
+          operator: "eq",
+          value: "published",
+        },
+      ],
+    },
+  });
+
+  return (
+    <div>
+      <select
+        value={filters.find((f) => f.field === "status")?.value}
+        onChange={(e) => {
+          setFilters([
+            {
+              field: "status",
+              operator: "eq",
+              value: e.target.value,
+            },
+          ]);
+        }}
+      >
+        <option value="published">Published</option>
+        <option value="draft">Draft</option>
+        <option value="archived">Archived</option>
+      </select>
+      
+      {/* Table content */}
+    </div>
+  );
+};
+```

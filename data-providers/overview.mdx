@@ -1,0 +1,148 @@
+---
+title: "Data Providers Overview"
+description: "Learn about Refine data providers and how they connect your application to various backend services"
+---
+
+## What is a Data Provider?
+
+A data provider is a bridge between your Refine application and your backend service. It provides a standardized interface for performing CRUD operations (Create, Read, Update, Delete) on your data, regardless of the backend API structure.
+
+Refine's data provider architecture allows you to:
+
+- Connect to any backend service with a consistent API
+- Switch between different backends without changing your application code
+- Use multiple data providers in a single application
+- Customize data provider behavior for specific use cases
+
+## Core Methods
+
+Every data provider implements the following core methods:
+
+### Reading Data
+
+- **getList**: Fetch a list of records with pagination, sorting, and filtering
+- **getOne**: Fetch a single record by ID
+- **getMany**: Fetch multiple records by their IDs
+
+### Writing Data
+
+- **create**: Create a new record
+- **update**: Update an existing record
+- **deleteOne**: Delete a single record
+
+### Optional Methods
+
+- **createMany**: Create multiple records in a single request
+- **updateMany**: Update multiple records in a single request
+- **deleteMany**: Delete multiple records in a single request
+- **custom**: Execute custom operations on your API
+- **getApiUrl**: Get the base URL of your API
+
+## Available Data Providers
+
+Refine provides official data providers for popular backend services:
+
+<CardGroup cols={2}>
+  <Card title="Simple REST" icon="wave-pulse" href="/data-providers/simple-rest">
+    Connect to REST APIs following json-server conventions
+  </Card>
+  <Card title="GraphQL" icon="diagram-project" href="/data-providers/graphql">
+    Build applications with GraphQL APIs
+  </Card>
+  <Card title="Supabase" icon="database" href="/data-providers/supabase">
+    Open source Firebase alternative with PostgreSQL
+  </Card>
+  <Card title="Strapi" icon="server" href="/data-providers/strapi">
+    Headless CMS for building APIs
+  </Card>
+  <Card title="Hasura" icon="bolt" href="/data-providers/hasura">
+    Instant GraphQL on your databases
+  </Card>
+  <Card title="NestJS Query" icon="code" href="/data-providers/nestjs-query">
+    GraphQL data provider for NestJS Query
+  </Card>
+  <Card title="Appwrite" icon="cloud" href="/data-providers/appwrite">
+    Open source backend platform
+  </Card>
+  <Card title="Airtable" icon="table" href="/data-providers/airtable">
+    Cloud-based relational database platform
+  </Card>
+  <Card title="Medusa" icon="cart-shopping" href="/data-providers/medusa">
+    Open source commerce platform
+  </Card>
+  <Card title="Firebase" icon="fire" href="/data-providers/firebase">
+    Google's mobile and web app platform
+  </Card>
+</CardGroup>
+
+## Basic Usage
+
+To use a data provider, pass it to the `dataProvider` prop of the `<Refine>` component:
+
+```tsx
+import { Refine } from "@refinedev/core";
+import dataProvider from "@refinedev/simple-rest";
+
+const App = () => {
+  return (
+    <Refine
+      dataProvider={dataProvider("https://api.example.com")}
+      // ... other props
+    >
+      {/* Your app content */}
+    </Refine>
+  );
+};
+```
+
+## Multiple Data Providers
+
+You can use multiple data providers in a single application by passing an object with named data providers:
+
+```tsx
+import { Refine } from "@refinedev/core";
+import restDataProvider from "@refinedev/simple-rest";
+import graphqlDataProvider from "@refinedev/graphql";
+
+const App = () => {
+  return (
+    <Refine
+      dataProvider={{
+        default: restDataProvider("https://api.example.com"),
+        graphql: graphqlDataProvider(client),
+      }}
+      // ... other props
+    >
+      {/* Your app content */}
+    </Refine>
+  );
+};
+```
+
+Then specify which data provider to use in your resource configuration:
+
+```tsx
+resources={[
+  {
+    name: "posts",
+    // Uses default data provider
+  },
+  {
+    name: "users",
+    meta: {
+      dataProviderName: "graphql",
+    },
+  },
+]}
+```
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="Creating a Custom Provider" icon="wrench" href="/data-providers/creating-a-provider">
+    Learn how to build your own data provider
+  </Card>
+  <Card title="Choose Your Provider" icon="list" href="/data-providers/simple-rest">
+    Explore available data providers
+  </Card>
+</CardGroup>

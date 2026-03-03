@@ -1,0 +1,399 @@
+---
+title: useForm
+---
+
+`useForm` orchestrates Refine's data hooks to create, edit, and clone data. It provides a set of features to make it easier to implement real world needs and handle edge cases such as redirects, invalidation, auto-save and more.
+
+## Usage
+
+```tsx
+import { useForm } from "@refinedev/core";
+
+const { onFinish, mutation, query, formLoading, redirect } = useForm({
+  resource: "posts",
+  action: "create",
+});
+```
+
+## Props
+
+<ParamField path="resource" type="string">
+  Resource name for API data interactions.
+  
+  **Default:** Resource name that it reads from route
+</ParamField>
+
+<ParamField path="action" type="'create' | 'edit' | 'clone'">
+  Type of the form mode.
+  
+  **Default:** Action that it reads from route otherwise `"create"` is used
+</ParamField>
+
+<ParamField path="id" type="BaseKey">
+  Record id for fetching. Required for `edit` and `clone` actions.
+  
+  **Default:** Id that it reads from the URL
+</ParamField>
+
+<ParamField path="redirect" type="'show' | 'edit' | 'list' | 'create' | false">
+  Page to redirect after a successful mutation.
+  
+  **Default:** `"list"`
+</ParamField>
+
+<ParamField path="meta" type="MetaQuery">
+  Metadata query for dataProvider.
+</ParamField>
+
+<ParamField path="queryMeta" type="MetaQuery">
+  Metadata to pass for the `useOne` query.
+</ParamField>
+
+<ParamField path="mutationMeta" type="MetaQuery">
+  Metadata to pass for the mutation (`useCreate` for `create` and `clone` actions, `useUpdate` for `edit` action).
+</ParamField>
+
+<ParamField path="mutationMode" type="'pessimistic' | 'optimistic' | 'undoable'">
+  Determines when mutations are executed (pessimistic, optimistic, or undoable).
+  
+  **Default:** `"pessimistic"`
+</ParamField>
+
+<ParamField path="onMutationSuccess" type="(data, variables, context, isAutoSave) => void">
+  Called when a mutation is successful.
+  
+  ```tsx
+  onMutationSuccess: (data, variables, context, isAutoSave) => {
+    console.log("Form submitted successfully", data);
+  }
+  ```
+</ParamField>
+
+<ParamField path="onMutationError" type="(error, variables, context, isAutoSave) => void">
+  Called when a mutation encounters an error.
+  
+  ```tsx
+  onMutationError: (error, variables, context, isAutoSave) => {
+    console.error("Form submission failed", error);
+  }
+  ```
+</ParamField>
+
+<ParamField path="undoableTimeout" type="number">
+  Duration to wait before executing mutations when `mutationMode = "undoable"`.
+  
+  **Default:** `5000`
+</ParamField>
+
+<ParamField path="dataProviderName" type="string">
+  If there is more than one `dataProvider`, you should use the `dataProviderName` that you will use.
+</ParamField>
+
+<ParamField path="invalidates" type="Array<'all' | 'resourceAll' | 'list' | 'many' | 'detail' | false>">
+  You can use it to manage the invalidations that will occur at the end of the mutation.
+  
+  **Default:** `["list", "many", "detail"]`
+</ParamField>
+
+<ParamField path="queryOptions" type="UseQueryOptions">
+  react-query's [useQuery](https://tanstack.com/query/v5/docs/framework/react/reference/useQuery) options of useOne hook used while in edit mode.
+</ParamField>
+
+<ParamField path="createMutationOptions" type="UseMutationOptions">
+  react-query's [useMutation](https://tanstack.com/query/v5/docs/framework/react/reference/useMutation) options of useCreate hook used while submitting in create and clone modes.
+</ParamField>
+
+<ParamField path="updateMutationOptions" type="UseMutationOptions">
+  react-query's [useMutation](https://tanstack.com/query/v5/docs/framework/react/reference/useMutation) options of useUpdate hook used while submitting in edit mode.
+</ParamField>
+
+<ParamField path="optimisticUpdateMap" type="OptimisticUpdateMapType">
+  If you customize the `optimisticUpdateMap` option, you can use it to manage the invalidations that will occur at the end of the mutation.
+  
+  **Default:**
+  ```tsx
+  {
+    list: true,
+    many: true,
+    detail: true,
+  }
+  ```
+</ParamField>
+
+<ParamField path="successNotification" type="OpenNotificationParams | false">
+  Notification configuration for successful mutations.
+</ParamField>
+
+<ParamField path="errorNotification" type="OpenNotificationParams | false">
+  Notification configuration for failed mutations.
+</ParamField>
+
+<ParamField path="liveMode" type="'auto' | 'manual' | 'off'">
+  Whether to update data automatically or manually if a related live event is received.
+</ParamField>
+
+<ParamField path="onLiveEvent" type="(event: LiveEvent) => void">
+  Callback to handle live events.
+</ParamField>
+
+<ParamField path="liveParams" type="object">
+  Additional params to pass to liveProvider's subscribe method.
+</ParamField>
+
+<ParamField path="autoSave" type="object">
+  Auto-save configuration. Only works in edit mode.
+  
+  <ParamField path="autoSave.enabled" type="boolean" required>
+    Enable auto-save feature.
+  </ParamField>
+  
+  <ParamField path="autoSave.debounce" type="number" default="1000">
+    Debounce time in milliseconds before triggering auto-save.
+  </ParamField>
+  
+  <ParamField path="autoSave.onFinish" type="(values: TVariables) => TVariables">
+    Transform values before auto-save.
+  </ParamField>
+  
+  <ParamField path="autoSave.invalidateOnUnmount" type="boolean">
+    Whether to invalidate queries when component unmounts.
+  </ParamField>
+  
+  <ParamField path="autoSave.invalidateOnClose" type="boolean">
+    Whether to invalidate queries when modal/drawer closes.
+  </ParamField>
+</ParamField>
+
+<ParamField path="overtimeOptions" type="object">
+  Loading overtime configuration.
+  
+  <ParamField path="overtimeOptions.interval" type="number" default="1000">
+    Interval in milliseconds.
+  </ParamField>
+  
+  <ParamField path="overtimeOptions.onInterval" type="(elapsedTime: number) => void">
+    Callback to handle interval events.
+  </ParamField>
+</ParamField>
+
+## Return Values
+
+<ResponseField name="onFinish" type="(values: TVariables) => Promise<CreateResponse | UpdateResponse | void>">
+  A function to submit the form. Returns a promise that resolves with the mutation result.
+  
+  ```tsx
+  const handleSubmit = async (values) => {
+    try {
+      await onFinish(values);
+      console.log("Success!");
+    } catch (error) {
+      console.error("Error:", error);
+    }
+  };
+  ```
+</ResponseField>
+
+<ResponseField name="onFinishAutoSave" type="(values: TVariables) => Promise<UpdateResponse | void>">
+  A debounced function for auto-save. Only available when `autoSave.enabled` is true.
+</ResponseField>
+
+<ResponseField name="mutation" type="UseMutationResult">
+  Result of the react-query's useMutation. Either from useCreate or useUpdate depending on the action.
+</ResponseField>
+
+<ResponseField name="query" type="QueryObserverResult<GetOneResponse<TData>, TError>">
+  Result of the react-query's useQuery from useOne. Only available in edit and clone modes.
+</ResponseField>
+
+<ResponseField name="formLoading" type="boolean">
+  Loading state that combines mutation loading and query fetching states.
+</ResponseField>
+
+<ResponseField name="id" type="BaseKey | undefined">
+  Record id for fetching.
+</ResponseField>
+
+<ResponseField name="setId" type="React.Dispatch<React.SetStateAction<BaseKey | undefined>>">
+  A function to set the record id.
+</ResponseField>
+
+<ResponseField name="redirect" type="(redirect, idFromFunction?, routeParams?) => void">
+  A function to redirect to a specific page.
+  
+  ```tsx
+  // Redirect to list page
+  redirect("list");
+  
+  // Redirect to edit page with specific id
+  redirect("edit", "123");
+  
+  // Redirect to show page with route params
+  redirect("show", "123", { tab: "comments" });
+  ```
+</ResponseField>
+
+<ResponseField name="autoSaveProps" type="object">
+  Auto-save status information.
+  
+  <ResponseField name="autoSaveProps.status" type="'idle' | 'loading' | 'success' | 'error'">
+    Current auto-save status.
+  </ResponseField>
+  
+  <ResponseField name="autoSaveProps.data" type="UpdateResponse | undefined">
+    Data from the last successful auto-save.
+  </ResponseField>
+  
+  <ResponseField name="autoSaveProps.error" type="TResponseError | null">
+    Error from the last failed auto-save.
+  </ResponseField>
+</ResponseField>
+
+<ResponseField name="overtime" type="object">
+  Overtime loading information.
+  
+  <ResponseField name="overtime.elapsedTime" type="number">
+    Elapsed time in milliseconds.
+  </ResponseField>
+</ResponseField>
+
+## Example
+
+### Create Form
+
+```tsx
+import { useForm } from "@refinedev/core";
+
+const PostCreate = () => {
+  const { onFinish, mutation, formLoading } = useForm({
+    resource: "posts",
+    action: "create",
+    redirect: "edit",
+  });
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    const formData = new FormData(e.target);
+    const values = Object.fromEntries(formData.entries());
+    onFinish(values);
+  };
+
+  return (
+    <form onSubmit={handleSubmit}>
+      <label>
+        Title:
+        <input name="title" type="text" required />
+      </label>
+      
+      <label>
+        Content:
+        <textarea name="content" required />
+      </label>
+      
+      <button type="submit" disabled={formLoading}>
+        {formLoading ? "Saving..." : "Create Post"}
+      </button>
+    </form>
+  );
+};
+```
+
+### Edit Form
+
+```tsx
+import { useForm } from "@refinedev/core";
+
+const PostEdit = () => {
+  const { onFinish, query, formLoading } = useForm({
+    resource: "posts",
+    action: "edit",
+    id: "1",
+  });
+
+  const post = query?.data?.data;
+
+  if (!post && formLoading) {
+    return <div>Loading...</div>;
+  }
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    const formData = new FormData(e.target);
+    const values = Object.fromEntries(formData.entries());
+    onFinish(values);
+  };
+
+  return (
+    <form onSubmit={handleSubmit}>
+      <label>
+        Title:
+        <input name="title" type="text" defaultValue={post?.title} required />
+      </label>
+      
+      <label>
+        Content:
+        <textarea name="content" defaultValue={post?.content} required />
+      </label>
+      
+      <button type="submit" disabled={formLoading}>
+        {formLoading ? "Saving..." : "Update Post"}
+      </button>
+    </form>
+  );
+};
+```
+
+### With Auto-save
+
+```tsx
+import { useForm } from "@refinedev/core";
+import { useEffect } from "react";
+
+const PostEdit = () => {
+  const { onFinishAutoSave, query, autoSaveProps } = useForm({
+    resource: "posts",
+    action: "edit",
+    id: "1",
+    autoSave: {
+      enabled: true,
+      debounce: 2000,
+    },
+  });
+
+  const post = query?.data?.data;
+
+  const handleChange = (e) => {
+    const formData = new FormData(e.target.form);
+    const values = Object.fromEntries(formData.entries());
+    onFinishAutoSave(values);
+  };
+
+  return (
+    <form>
+      <div>
+        {autoSaveProps.status === "loading" && "Saving..."}
+        {autoSaveProps.status === "success" && "Saved!"}
+        {autoSaveProps.status === "error" && "Error saving"}
+      </div>
+      
+      <label>
+        Title:
+        <input 
+          name="title" 
+          type="text" 
+          defaultValue={post?.title} 
+          onChange={handleChange}
+        />
+      </label>
+      
+      <label>
+        Content:
+        <textarea 
+          name="content" 
+          defaultValue={post?.content}
+          onChange={handleChange}
+        />
+      </label>
+    </form>
+  );
+};
+```

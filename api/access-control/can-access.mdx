@@ -1,0 +1,359 @@
+---
+title: 'CanAccess'
+description: 'Component for conditionally rendering content based on permissions'
+icon: 'shield-check'
+---
+
+`CanAccess` is a component that wraps content and conditionally renders it based on access control permissions. It internally uses the `useCan` hook to check permissions.
+
+## Usage
+
+```tsx
+import { CanAccess } from "@refinedev/core";
+
+<CanAccess
+  resource="posts"
+  action="edit"
+  params={{ id: 1 }}
+  fallback={<div>Access Denied</div>}
+>
+  <EditButton />
+</CanAccess>
+```
+
+## Props
+
+<ParamField name="resource" type="string">
+  Resource name for API data interactions. If not provided, it will be inferred from the current route.
+
+  Example: `"posts"`
+</ParamField>
+
+<ParamField name="action" type="string" required>
+  Intended action on the resource. Common actions include `"list"`, `"create"`, `"edit"`, `"show"`, and `"delete"`.
+
+  Example: `"edit"`
+</ParamField>
+
+<ParamField name="params" type="object">
+  Parameters associated with the resource.
+
+  <Expandable title="params properties">
+    <ResponseField name="resource" type="IResourceItem">
+      Resource object containing metadata and child resources.
+    </ResponseField>
+
+    <ResponseField name="id" type="BaseKey">
+      The identifier of the resource record. Can be a string or number.
+
+      Example: `1` or `"abc-123"`
+    </ResponseField>
+
+    <ResponseField name="[key: string]" type="any">
+      Any additional custom parameters your access control provider needs.
+    </ResponseField>
+  </Expandable>
+</ParamField>
+
+<ParamField name="fallback" type="React.ReactNode">
+  Content to show when access control returns `can: false`. If not provided, nothing will be rendered when access is denied.
+
+  Example: `<div>You don't have permission</div>`
+</ParamField>
+
+<ParamField name="onUnauthorized" type="function">
+  Callback function invoked when access control returns `can: false`.
+
+  <Expandable title="onUnauthorized parameters">
+    <ResponseField name="resource" type="string">
+      The resource name that was checked.
+    </ResponseField>
+
+    <ResponseField name="action" type="string">
+      The action that was checked.
+    </ResponseField>
+
+    <ResponseField name="reason" type="string">
+      Optional reason for the denial from the access control provider.
+    </ResponseField>
+
+    <ResponseField name="params" type="object">
+      The params object that was passed to the access check.
+    </ResponseField>
+  </Expandable>
+
+  Example:
+  ```tsx
+  onUnauthorized={({ resource, action, reason }) => {
+    console.log(`Access denied to ${action} ${resource}: ${reason}`);
+  }}
+  ```
+</ParamField>
+
+<ParamField name="children" type="React.ReactNode" required>
+  The content to render when the user has permission. If the child is a valid React element, additional props passed to `CanAccess` will be cloned to the child.
+</ParamField>
+
+<ParamField name="queryOptions" type="UseQueryOptions<CanReturnType>">
+  TanStack Query's useQuery options for customizing the query behavior.
+
+  <Expandable title="queryOptions properties">
+    <ResponseField name="enabled" type="boolean">
+      Enable or disable the permission check query.
+
+      Default: `true`
+    </ResponseField>
+
+    <ResponseField name="queryKey" type="unknown[]">
+      Custom query key to use.
+    </ResponseField>
+
+    <ResponseField name="queryFn" type="() => Promise<CanReturnType>">
+      Custom query function to override the default permission check.
+    </ResponseField>
+
+    <ResponseField name="gcTime" type="number">
+      Garbage collection time in milliseconds.
+    </ResponseField>
+
+    <ResponseField name="staleTime" type="number">
+      Time in milliseconds until the data becomes stale.
+    </ResponseField>
+  </Expandable>
+</ParamField>
+
+## Examples
+
+### Basic Usage
+
+Conditionally render an edit button:
+
+```tsx
+import { CanAccess } from "@refinedev/core";
+
+<CanAccess resource="posts" action="edit" params={{ id: 1 }}>
+  <EditButton />
+</CanAccess>
+```
+
+### With Fallback
+
+Show a message when access is denied:
+
+```tsx
+import { CanAccess } from "@refinedev/core";
+
+<CanAccess
+  resource="posts"
+  action="delete"
+  params={{ id: 1 }}
+  fallback={<div>You don't have permission to delete this post</div>}
+>
+  <DeleteButton />
+</CanAccess>
+```
+
+### With onUnauthorized Callback
+
+Log unauthorized access attempts:
+
+```tsx
+import { CanAccess } from "@refinedev/core";
+
+const MyComponent = () => {
+  const handleUnauthorized = ({ resource, action, reason }) => {
+    console.log(`Unauthorized: ${action} on ${resource}`);
+    console.log(`Reason: ${reason}`);
+    // You could also show a notification or redirect
+  };
+
+  return (
+    <CanAccess
+      resource="posts"
+      action="edit"
+      params={{ id: 1 }}
+      onUnauthorized={handleUnauthorized}
+    >
+      <EditButton />
+    </CanAccess>
+  );
+};
+```
+
+### Auto-detecting Resource and Action
+
+When used within a Refine page, resource and action can be inferred from the route:
+
+```tsx
+import { CanAccess } from "@refinedev/core";
+
+// On the /posts/edit/1 page
+const PostEdit = () => {
+  // Resource and action are automatically inferred
+  return (
+    <CanAccess fallback={<div>Access Denied</div>}>
+      <EditForm />
+    </CanAccess>
+  );
+};
+```
+
+### Passing Props to Children
+
+Additional props are cloned to the child element:
+
+```tsx
+import { CanAccess } from "@refinedev/core";
+
+<CanAccess
+  resource="posts"
+  action="edit"
+  params={{ id: 1 }}
+  data-testid="edit-button"
+  className="custom-class"
+>
+  <button>Edit</button>
+</CanAccess>
+// The button will receive data-testid and className props
+```
+
+### Multiple Actions
+
+Check multiple permissions:
+
+```tsx
+import { CanAccess } from "@refinedev/core";
+
+const PostActions = ({ postId }: { postId: number }) => {
+  return (
+    <div>
+      <CanAccess resource="posts" action="edit" params={{ id: postId }}>
+        <EditButton />
+      </CanAccess>
+
+      <CanAccess resource="posts" action="delete" params={{ id: postId }}>
+        <DeleteButton />
+      </CanAccess>
+
+      <CanAccess resource="posts" action="show" params={{ id: postId }}>
+        <ShowButton />
+      </CanAccess>
+    </div>
+  );
+};
+```
+
+### With Custom Parameters
+
+Pass additional context to your access control provider:
+
+```tsx
+import { CanAccess } from "@refinedev/core";
+
+const PostItem = ({ post }: { post: Post }) => {
+  return (
+    <CanAccess
+      resource="posts"
+      action="edit"
+      params={{
+        id: post.id,
+        authorId: post.authorId,
+        status: post.status,
+      }}
+      fallback={<div>Only the author can edit this post</div>}
+    >
+      <EditButton />
+    </CanAccess>
+  );
+};
+```
+
+### Complex Fallback UI
+
+Render rich fallback content:
+
+```tsx
+import { CanAccess } from "@refinedev/core";
+import { Alert, Button } from "your-ui-library";
+
+<CanAccess
+  resource="posts"
+  action="create"
+  fallback={
+    <Alert severity="warning">
+      <h3>Insufficient Permissions</h3>
+      <p>You need to upgrade your account to create posts.</p>
+      <Button>Upgrade Now</Button>
+    </Alert>
+  }
+>
+  <CreateButton />
+</CanAccess>
+```
+
+### Nested CanAccess Components
+
+Create complex permission hierarchies:
+
+```tsx
+import { CanAccess } from "@refinedev/core";
+
+const Dashboard = () => {
+  return (
+    <CanAccess resource="dashboard" action="view">
+      <div>
+        <h1>Dashboard</h1>
+
+        <CanAccess resource="analytics" action="view">
+          <AnalyticsWidget />
+        </CanAccess>
+
+        <CanAccess resource="reports" action="view">
+          <ReportsWidget />
+        </CanAccess>
+      </div>
+    </CanAccess>
+  );
+};
+```
+
+### With Custom Query Options
+
+```tsx
+import { CanAccess } from "@refinedev/core";
+
+<CanAccess
+  resource="posts"
+  action="edit"
+  params={{ id: 1 }}
+  queryOptions={{
+    gcTime: 300000, // Cache for 5 minutes
+    staleTime: 60000, // Consider fresh for 1 minute
+  }}
+>
+  <EditButton />
+</CanAccess>
+```
+
+## Behavior
+
+- When `can` returns `true`, the `children` are rendered
+- When `can` returns `false`:
+  - The `fallback` is rendered if provided
+  - The `onUnauthorized` callback is called if provided
+  - `null` is rendered if no fallback is provided
+- If the child is a valid React element, additional props passed to `CanAccess` are cloned to the child
+- If the child is not a valid React element (e.g., a string or fragment), it's wrapped in a fragment
+- During the permission check, nothing is rendered (returns `null`)
+
+## Notes
+
+- The component uses `useCan` internally, so all the caching and query behavior from TanStack Query applies
+- If no `resource` or `action` props are provided, they will be inferred from the current route using `useResourceParams`
+- The `onUnauthorized` callback is triggered via `useEffect` when `data?.can` becomes `false`
+- If no access control provider is configured, the component will render its children by default
+
+## See Also
+
+- [useCan Hook](/api/access-control/use-can)
+- [Access Control Provider Guide](https://refine.dev/docs/api-reference/core/providers/accessControl-provider/)

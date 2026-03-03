@@ -1,0 +1,475 @@
+---
+title: add
+description: Add resources, providers, and integrations to your Refine project
+---
+
+The `add` command helps you quickly add new resources, providers, and integrations to your Refine application.
+
+## Usage
+
+```bash
+refine add [subcommand] [options]
+```
+
+## Subcommands
+
+- `refine add resource` - Add new resources (CRUD pages)
+- `refine add provider` - Add provider implementations
+- `refine add integration` - Add UI framework integrations
+
+## Interactive Mode
+
+Run without arguments to enter interactive mode:
+
+```bash
+refine add
+```
+
+```bash Output
+? What would you like to add?
+  ❯ Resource
+    Provider
+    Integration
+```
+
+---
+
+## Add Resource
+
+Generate CRUD pages for a new resource.
+
+### Usage
+
+```bash
+refine add resource [resources...] [options]
+```
+
+### Arguments
+
+<ParamField path="resources..." type="string[]">
+  Names of resources to create. You can specify multiple resources at once.
+  
+  ```bash
+  refine add resource products categories
+  ```
+</ParamField>
+
+### Options
+
+<ParamField path="-p, --path <path>" type="string">
+  Path to generate resource files
+  
+  ```bash
+  refine add resource products --path src/pages
+  ```
+</ParamField>
+
+<ParamField path="-a, --actions <actions>" type="string" default="list,create,edit,show">
+  Only generate specified resource actions. Provide as comma-separated list.
+  
+  ```bash
+  refine add resource products --actions list,create,edit
+  ```
+</ParamField>
+
+### Examples
+
+#### Create a Single Resource
+
+```bash
+refine add resource products
+```
+
+Generates:
+- `src/pages/products/list.tsx` - List page
+- `src/pages/products/create.tsx` - Create page  
+- `src/pages/products/edit.tsx` - Edit page
+- `src/pages/products/show.tsx` - Show page
+
+#### Create Multiple Resources
+
+```bash
+refine add resource products categories users
+```
+
+#### Create Specific Actions Only
+
+```bash
+refine add resource products --actions list,create
+```
+
+Generates only:
+- `src/pages/products/list.tsx`
+- `src/pages/products/create.tsx`
+
+#### Custom Output Path
+
+```bash
+refine add resource products --path src/features/products
+```
+
+#### Interactive Mode
+
+```bash
+refine add resource
+```
+
+```bash Output
+? Enter resource name: products
+? Select actions to generate:
+  ✓ list
+  ✓ create
+  ✓ edit
+  ✓ show
+```
+
+---
+
+## Add Provider
+
+Add provider implementations to your project.
+
+### Usage
+
+```bash
+refine add provider [providers...] [options]
+```
+
+### Arguments
+
+<ParamField path="providers..." type="string[]">
+  Provider types to add. Available providers:
+  
+  - `auth` - Authentication provider
+  - `data` - Data provider
+  - `live` - Live/realtime provider
+  - `access-control` - Access control provider
+  - `notification` - Notification provider
+  - `i18n` - Internationalization provider
+  - `audit-log` - Audit log provider
+  
+  ```bash
+  refine add provider auth data
+  ```
+</ParamField>
+
+### Options
+
+<ParamField path="-p, --path <path>" type="string">
+  Path to generate provider files
+  
+  ```bash
+  refine add provider auth --path src/providers
+  ```
+</ParamField>
+
+### Available Providers
+
+#### Auth Provider
+
+Manage user authentication and authorization:
+
+```bash
+refine add provider auth
+```
+
+Generates: `src/providers/auth-provider.tsx`
+
+#### Data Provider
+
+Communicate with your API:
+
+```bash
+refine add provider data
+```
+
+Generates: `src/providers/data-provider.tsx`
+
+#### Live Provider
+
+Enable real-time updates and synchronization:
+
+```bash
+refine add provider live
+```
+
+Generates: `src/providers/live-provider.tsx`
+
+#### Access Control Provider
+
+Manage user permissions and roles:
+
+```bash
+refine add provider access-control
+```
+
+Generates: `src/providers/access-control-provider.tsx`
+
+#### Notification Provider
+
+Display in-app alerts and messages:
+
+```bash
+refine add provider notification
+```
+
+Generates: `src/providers/notification-provider.tsx`
+
+#### i18n Provider
+
+Support multiple languages and locales:
+
+```bash
+refine add provider i18n
+```
+
+Generates: `src/providers/i18n-provider.tsx`
+
+#### Audit Log Provider
+
+Display audit logs for your resources:
+
+```bash
+refine add provider audit-log
+```
+
+Generates: `src/providers/audit-log-provider.tsx`
+
+### Examples
+
+#### Add Single Provider
+
+```bash
+refine add provider auth
+```
+
+```bash Output
+✓ Auth provider created at src/providers/auth-provider.tsx
+```
+
+#### Add Multiple Providers
+
+```bash
+refine add provider auth data access-control
+```
+
+```bash Output
+✓ Auth provider created at src/providers/auth-provider.tsx
+✓ Data provider created at src/providers/data-provider.tsx  
+✓ Access Control provider created at src/providers/access-control-provider.tsx
+```
+
+#### Custom Output Path
+
+```bash
+refine add provider auth --path src/core/providers
+```
+
+#### Interactive Mode
+
+```bash
+refine add provider
+```
+
+```bash Output
+? Select providers to add:
+  ❯ ✓ Auth provider - Manage user authentication and authorization
+    ✓ Data provider - Communicate with your API
+    ○ Live provider - Enable real-time updates and synchronization
+    ○ Access Control - Manage user permissions & roles
+    ○ Notification provider - Display in-app alerts and messages
+    ○ I18n provider - Support multiple languages and locales
+    ○ Audit Log provider - Display audit logs for your resources
+```
+
+---
+
+## Add Integration
+
+Add UI framework and router integrations to your project.
+
+### Usage
+
+```bash
+refine add integration [name] [options]
+```
+
+### Arguments
+
+<ParamField path="name" type="string">
+  Name of the integration to add. Available integrations:
+  
+  - `ant-design` - Ant Design UI framework
+  - `react-router` - React Router integration
+  
+  ```bash
+  refine add integration ant-design
+  ```
+</ParamField>
+
+### Available Integrations
+
+#### Ant Design
+
+Add Ant Design UI framework to your project:
+
+```bash
+refine add integration ant-design
+```
+
+This will:
+- Install `@refinedev/antd` package
+- Add necessary imports to your app
+- Configure Ant Design theme
+- Set up required components
+
+#### React Router
+
+Add React Router integration:
+
+```bash
+refine add integration react-router
+```
+
+This will:
+- Install `@refinedev/react-router-v6` package
+- Set up routing configuration
+- Add necessary providers
+- Configure route definitions
+
+### Examples
+
+#### Add Ant Design
+
+```bash
+refine add integration ant-design
+```
+
+```bash Output
+✓ Installing @refinedev/antd
+✓ Updating App.tsx
+✓ Adding Ant Design configuration
+✓ Integration complete!
+```
+
+#### Add React Router
+
+```bash
+refine add integration react-router
+```
+
+```bash Output
+✓ Installing @refinedev/react-router-v6
+✓ Setting up router configuration  
+✓ Updating App.tsx
+✓ Integration complete!
+```
+
+#### Interactive Mode
+
+```bash
+refine add integration
+```
+
+```bash Output
+? Select integration to add:
+  ❯ Ant Design
+    React Router
+```
+
+---
+
+## Common Workflows
+
+### Setting Up a New Project
+
+1. Add authentication:
+   ```bash
+   refine add provider auth
+   ```
+
+2. Add your first resource:
+   ```bash
+   refine add resource products
+   ```
+
+3. Configure data provider:
+   ```bash
+   refine add provider data
+   ```
+
+### Adding a Complete Feature
+
+```bash
+# Add resource with specific actions
+refine add resource orders --actions list,show
+
+# Add access control
+refine add provider access-control
+
+# Add notifications
+refine add provider notification
+```
+
+### Migrating to a New UI Framework
+
+```bash
+refine add integration ant-design
+```
+
+## Generated File Structure
+
+After running add commands, your project structure might look like:
+
+```
+src/
+├── pages/
+│   ├── products/
+│   │   ├── list.tsx
+│   │   ├── create.tsx
+│   │   ├── edit.tsx
+│   │   └── show.tsx
+│   └── categories/
+│       ├── list.tsx
+│       └── create.tsx
+├── providers/
+│   ├── auth-provider.tsx
+│   ├── data-provider.tsx
+│   └── access-control-provider.tsx
+└── App.tsx
+```
+
+## Next Steps
+
+After adding resources and providers:
+
+1. **Update your App.tsx** to register new resources
+2. **Configure providers** with your API endpoints
+3. **Customize generated pages** to match your requirements
+4. **Add validation** and business logic
+5. **Test your changes** with `refine dev`
+
+## Troubleshooting
+
+### Files Already Exist
+
+If files already exist at the target location, the command will prompt you to confirm overwriting or choose a different path.
+
+### Import Errors After Adding Integration
+
+If you see import errors:
+
+```bash
+rm -rf node_modules package-lock.json
+npm install
+```
+
+### Generated Code Doesn't Match UI Framework
+
+Ensure you're using the add command after selecting your UI framework, or the generated code will use a default template.
+
+## Related Commands
+
+- [dev](/cli/dev) - Start development server to test your changes
+- [build](/cli/build) - Build your app after adding new features
+- [update](/cli/update) - Update Refine packages

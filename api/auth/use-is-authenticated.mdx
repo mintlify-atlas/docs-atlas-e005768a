@@ -1,0 +1,207 @@
+---
+title: useIsAuthenticated
+---
+
+`useIsAuthenticated` is a hook that calls the `check` method from the `authProvider` under the hood. It returns a query result from `@tanstack/react-query`.
+
+## Usage
+
+```tsx
+import { useIsAuthenticated } from "@refinedev/core";
+
+const { data, isLoading } = useIsAuthenticated();
+
+if (isLoading) {
+  return <div>Loading...</div>;
+}
+
+if (data?.authenticated) {
+  return <div>User is authenticated</div>;
+}
+```
+
+## Parameters
+
+<ParamField path="queryOptions" type="UseQueryOptions">
+  Options to configure the query from `@tanstack/react-query`.
+
+  <ParamField path="queryOptions.enabled" type="boolean">
+    Enable or disable the query.
+  </ParamField>
+
+  <ParamField path="queryOptions.retry" type="boolean | number" default="false">
+    Retry configuration for failed queries.
+  </ParamField>
+
+  <ParamField path="queryOptions.onSuccess" type="function">
+    Callback function to be called when the query succeeds.
+  </ParamField>
+
+  <ParamField path="queryOptions.onError" type="function">
+    Callback function to be called when the query fails.
+  </ParamField>
+
+  <ParamField path="queryOptions.meta" type="object">
+    Additional metadata to pass to the query.
+  </ParamField>
+</ParamField>
+
+<ParamField path="params" type="any" optional>
+  Additional parameters to pass to the `authProvider.check` method.
+</ParamField>
+
+## Return Values
+
+Returns a query result from `@tanstack/react-query`.
+
+<ResponseField name="data" type="CheckResponse">
+  The authentication check response.
+
+  <ResponseField name="data.authenticated" type="boolean">
+    Indicates whether the user is authenticated.
+  </ResponseField>
+
+  <ResponseField name="data.redirectTo" type="string" optional>
+    The URL to redirect to if not authenticated.
+  </ResponseField>
+
+  <ResponseField name="data.logout" type="boolean" optional>
+    Indicates whether the user should be logged out.
+  </ResponseField>
+
+  <ResponseField name="data.error" type="Error | RefineError" optional>
+    Error object if authentication check failed.
+  </ResponseField>
+</ResponseField>
+
+<ResponseField name="isLoading" type="boolean">
+  Indicates whether the query is loading.
+</ResponseField>
+
+<ResponseField name="isFetching" type="boolean">
+  Indicates whether the query is fetching.
+</ResponseField>
+
+<ResponseField name="isSuccess" type="boolean">
+  Indicates whether the query was successful.
+</ResponseField>
+
+<ResponseField name="isError" type="boolean">
+  Indicates whether the query encountered an error.
+</ResponseField>
+
+<ResponseField name="error" type="any">
+  Error object if the query failed.
+</ResponseField>
+
+<ResponseField name="refetch" type="function">
+  A function to manually refetch the query.
+</ResponseField>
+
+## Examples
+
+### Basic Usage
+
+```tsx
+import { useIsAuthenticated } from "@refinedev/core";
+
+const ProtectedComponent = () => {
+  const { data, isLoading } = useIsAuthenticated();
+
+  if (isLoading) {
+    return <div>Checking authentication...</div>;
+  }
+
+  if (!data?.authenticated) {
+    return <div>Please log in to access this content</div>;
+  }
+
+  return <div>Protected content</div>;
+};
+```
+
+### Conditional Rendering
+
+```tsx
+import { useIsAuthenticated } from "@refinedev/core";
+import { LoginButton } from "./LoginButton";
+import { UserProfile } from "./UserProfile";
+
+const Header = () => {
+  const { data } = useIsAuthenticated();
+
+  return (
+    <header>
+      {data?.authenticated ? <UserProfile /> : <LoginButton />}
+    </header>
+  );
+};
+```
+
+### With Custom Parameters
+
+```tsx
+import { useIsAuthenticated } from "@refinedev/core";
+
+const { data } = useIsAuthenticated({
+  params: {
+    resource: "posts",
+    action: "edit",
+  },
+});
+```
+
+### Disable Auto-Check
+
+```tsx
+import { useIsAuthenticated } from "@refinedev/core";
+import { useState } from "react";
+
+const ManualAuthCheck = () => {
+  const [checkAuth, setCheckAuth] = useState(false);
+
+  const { data, refetch } = useIsAuthenticated({
+    queryOptions: {
+      enabled: checkAuth,
+    },
+  });
+
+  return (
+    <div>
+      <button onClick={() => refetch()}>Check Authentication</button>
+      {data?.authenticated ? "Authenticated" : "Not authenticated"}
+    </div>
+  );
+};
+```
+
+### In a Canvas Application
+
+```tsx
+import { useIsAuthenticated } from "@refinedev/core";
+
+const CanvasHeader = () => {
+  const { data } = useIsAuthenticated();
+  const isAuthenticated = data?.authenticated;
+
+  return (
+    <header>
+      <nav>
+        <Link to="/">Home</Link>
+        <Link to="/canvases">Canvases</Link>
+      </nav>
+      {isAuthenticated ? (
+        <LogoutButton />
+      ) : (
+        <LoginButton />
+      )}
+    </header>
+  );
+};
+```
+
+## Related Hooks
+
+- [useLogin](/api/auth/use-login)
+- [useLogout](/api/auth/use-logout)
+- [useGetIdentity](/api/auth/use-get-identity)

@@ -1,0 +1,461 @@
+---
+title: useSelect
+---
+
+`useSelect` hook is used to fetch data from the dataProvider and return the options for select boxes. It uses `getList` method as query function from the dataProvider.
+
+## Usage
+
+```tsx
+import { useSelect } from "@refinedev/core";
+
+const { options, onSearch } = useSelect({
+  resource: "categories",
+});
+```
+
+## Props
+
+<ParamField path="resource" type="string" required>
+  Resource name for API data interactions.
+</ParamField>
+
+<ParamField path="optionLabel" type="string | (item: TData) => string">
+  Set the option's label value. If a function is provided, it will be called with the item as argument.
+  
+  **Default:** `"title"`
+  
+  ```tsx
+  // Using string
+  optionLabel: "name"
+  
+  // Using function
+  optionLabel: (item) => `${item.firstName} ${item.lastName}`
+  ```
+</ParamField>
+
+<ParamField path="optionValue" type="string | (item: TData) => string">
+  Set the option's value. If a function is provided, it will be called with the item as argument.
+  
+  **Default:** `"id"`
+  
+  ```tsx
+  // Using string
+  optionValue: "id"
+  
+  // Using function
+  optionValue: (item) => item.uuid
+  ```
+</ParamField>
+
+<ParamField path="searchField" type="string">
+  Field name to search for. If `optionLabel` is a string, uses `optionLabel`'s value.
+  
+  **Default:** `"title"` (or value of `optionLabel` if it's a string)
+  
+  ```tsx
+  // When optionLabel is string
+  useSelect({ optionLabel: "name" }) // uses "name" field
+  
+  // When optionLabel is function
+  useSelect({ optionLabel: (item) => item.description }) // uses "title"
+  
+  // Custom searchField
+  useSelect({ 
+    optionLabel: (item) => item.description,
+    searchField: "description"
+  })
+  ```
+</ParamField>
+
+<ParamField path="sorters" type="CrudSort[]">
+  Allows sorting the options.
+  
+  ```tsx
+  sorters: [
+    {
+      field: "name",
+      order: "asc",
+    },
+  ]
+  ```
+</ParamField>
+
+<ParamField path="filters" type="CrudFilter[]">
+  Allows filtering the options.
+  
+  ```tsx
+  filters: [
+    {
+      field: "isActive",
+      operator: "eq",
+      value: true,
+    },
+  ]
+  ```
+</ParamField>
+
+<ParamField path="defaultValue" type="BaseKey | BaseKey[]">
+  Adds extra options by fetching with `useMany`. Useful for pre-populating select with selected values.
+  
+  ```tsx
+  // Single value
+  defaultValue: "1"
+  
+  // Multiple values
+  defaultValue: ["1", "2", "3"]
+  ```
+</ParamField>
+
+<ParamField path="selectedOptionsOrder" type="'in-place' | 'selected-first'">
+  Determines the order of selected options in the options array.
+  
+  **Default:** `"in-place"`
+  
+  - `"in-place"`: Selected options appear in their original position
+  - `"selected-first"`: Selected options appear at the beginning
+</ParamField>
+
+<ParamField path="debounce" type="number">
+  The number of milliseconds to delay search.
+  
+  **Default:** `300`
+</ParamField>
+
+<ParamField path="queryOptions" type="UseQueryOptions">
+  react-query's [useQuery](https://tanstack.com/query/v5/docs/framework/react/reference/useQuery) options.
+</ParamField>
+
+<ParamField path="pagination" type="object">
+  Pagination configuration.
+  
+  <ParamField path="pagination.currentPage" type="number">
+    Current page index.
+  </ParamField>
+  
+  <ParamField path="pagination.pageSize" type="number" default="10">
+    Number of items per page.
+  </ParamField>
+  
+  <ParamField path="pagination.mode" type="'server' | 'off'" default="off">
+    Whether to use server side pagination or not.
+  </ParamField>
+</ParamField>
+
+<ParamField path="defaultValueQueryOptions" type="UseQueryOptions">
+  react-query's useQuery options for the `useMany` query that fetches default values.
+</ParamField>
+
+<ParamField path="onSearch" type="(value: string) => CrudFilter[]">
+  If defined, this callback allows you to override all filters for every search request.
+  
+  ```tsx
+  onSearch: (value) => [
+    {
+      field: "name",
+      operator: "contains",
+      value,
+    },
+    {
+      field: "description",
+      operator: "contains",
+      value,
+    },
+  ]
+  ```
+</ParamField>
+
+<ParamField path="meta" type="MetaQuery">
+  Additional meta data to pass to the dataProvider's `getList` and `getMany`.
+</ParamField>
+
+<ParamField path="dataProviderName" type="string">
+  If there is more than one `dataProvider`, you should use the `dataProviderName` that you will use.
+  
+  **Default:** `"default"`
+</ParamField>
+
+<ParamField path="successNotification" type="OpenNotificationParams | false">
+  Notification configuration for successful queries.
+</ParamField>
+
+<ParamField path="errorNotification" type="OpenNotificationParams | false">
+  Notification configuration for failed queries.
+</ParamField>
+
+<ParamField path="liveMode" type="'auto' | 'manual' | 'off'">
+  Whether to update data automatically or manually if a related live event is received.
+</ParamField>
+
+<ParamField path="onLiveEvent" type="(event: LiveEvent) => void">
+  Callback to handle live events.
+</ParamField>
+
+<ParamField path="liveParams" type="object">
+  Additional params to pass to liveProvider's subscribe method.
+</ParamField>
+
+<ParamField path="overtimeOptions" type="object">
+  Loading overtime configuration.
+  
+  <ParamField path="overtimeOptions.interval" type="number" default="1000">
+    Interval in milliseconds.
+  </ParamField>
+  
+  <ParamField path="overtimeOptions.onInterval" type="(elapsedTime: number) => void">
+    Callback to handle interval events.
+  </ParamField>
+</ParamField>
+
+## Return Values
+
+<ResponseField name="options" type="BaseOption[]">
+  Array of options to be used in select component.
+  
+  ```tsx
+  type BaseOption = {
+    label: string;
+    value: string;
+  };
+  ```
+  
+  ```tsx
+  const { options } = useSelect({ resource: "categories" });
+  
+  console.log(options);
+  // [
+  //   { label: "Technology", value: "1" },
+  //   { label: "Science", value: "2" },
+  //   { label: "Sports", value: "3" },
+  // ]
+  ```
+</ResponseField>
+
+<ResponseField name="onSearch" type="(value: string) => void">
+  A function to trigger search. Debounced based on `debounce` prop.
+  
+  ```tsx
+  const { onSearch } = useSelect({ resource: "categories" });
+  
+  <input onChange={(e) => onSearch(e.target.value)} />
+  ```
+</ResponseField>
+
+<ResponseField name="query" type="QueryObserverResult<GetListResponse<TData>, TError>">
+  Result of the react-query's useQuery for the list data.
+</ResponseField>
+
+<ResponseField name="defaultValueQuery" type="UseManyReturnType<TData, TError>">
+  Result of the useMany hook for fetching default values.
+</ResponseField>
+
+<ResponseField name="overtime" type="object">
+  Overtime loading information.
+  
+  <ResponseField name="overtime.elapsedTime" type="number">
+    Elapsed time in milliseconds.
+  </ResponseField>
+</ResponseField>
+
+## Example
+
+### Basic Usage
+
+```tsx
+import { useSelect } from "@refinedev/core";
+
+const PostCreate = () => {
+  const { options } = useSelect({
+    resource: "categories",
+  });
+
+  return (
+    <select>
+      {options.map((option) => (
+        <option key={option.value} value={option.value}>
+          {option.label}
+        </option>
+      ))}
+    </select>
+  );
+};
+```
+
+### With Search
+
+```tsx
+import { useSelect } from "@refinedev/core";
+
+const PostCreate = () => {
+  const { options, onSearch } = useSelect({
+    resource: "categories",
+    debounce: 500,
+  });
+
+  return (
+    <div>
+      <input
+        type="text"
+        placeholder="Search categories..."
+        onChange={(e) => onSearch(e.target.value)}
+      />
+      
+      <select>
+        {options.map((option) => (
+          <option key={option.value} value={option.value}>
+            {option.label}
+          </option>
+        ))}
+      </select>
+    </div>
+  );
+};
+```
+
+### Custom Label and Value
+
+```tsx
+import { useSelect } from "@refinedev/core";
+
+const PostCreate = () => {
+  const { options } = useSelect({
+    resource: "users",
+    optionLabel: "fullName",
+    optionValue: "userId",
+  });
+
+  return (
+    <select>
+      {options.map((option) => (
+        <option key={option.value} value={option.value}>
+          {option.label}
+        </option>
+      ))}
+    </select>
+  );
+};
+```
+
+### Using Label Function
+
+```tsx
+import { useSelect } from "@refinedev/core";
+
+const PostCreate = () => {
+  const { options } = useSelect({
+    resource: "users",
+    optionLabel: (user) => `${user.firstName} ${user.lastName} (${user.email})`,
+    optionValue: "id",
+  });
+
+  return (
+    <select>
+      {options.map((option) => (
+        <option key={option.value} value={option.value}>
+          {option.label}
+        </option>
+      ))}
+    </select>
+  );
+};
+```
+
+### With Default Values
+
+```tsx
+import { useSelect } from "@refinedev/core";
+
+const PostEdit = () => {
+  const { options } = useSelect({
+    resource: "categories",
+    defaultValue: ["1", "3"], // Pre-fetch these categories
+  });
+
+  return (
+    <select multiple defaultValue={["1", "3"]}>
+      {options.map((option) => (
+        <option key={option.value} value={option.value}>
+          {option.label}
+        </option>
+      ))}
+    </select>
+  );
+};
+```
+
+### With Filters and Sorters
+
+```tsx
+import { useSelect } from "@refinedev/core";
+
+const PostCreate = () => {
+  const { options } = useSelect({
+    resource: "categories",
+    filters: [
+      {
+        field: "isActive",
+        operator: "eq",
+        value: true,
+      },
+    ],
+    sorters: [
+      {
+        field: "name",
+        order: "asc",
+      },
+    ],
+  });
+
+  return (
+    <select>
+      {options.map((option) => (
+        <option key={option.value} value={option.value}>
+          {option.label}
+        </option>
+      ))}
+    </select>
+  );
+};
+```
+
+### Custom Search Implementation
+
+```tsx
+import { useSelect } from "@refinedev/core";
+
+const PostCreate = () => {
+  const { options, onSearch } = useSelect({
+    resource: "products",
+    onSearch: (value) => [
+      {
+        field: "name",
+        operator: "contains",
+        value,
+      },
+      {
+        field: "description",
+        operator: "contains",
+        value,
+      },
+    ],
+  });
+
+  return (
+    <div>
+      <input
+        type="text"
+        placeholder="Search by name or description..."
+        onChange={(e) => onSearch(e.target.value)}
+      />
+      
+      <select>
+        {options.map((option) => (
+          <option key={option.value} value={option.value}>
+            {option.label}
+          </option>
+        ))}
+      </select>
+    </div>
+  );
+};
+```

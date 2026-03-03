@@ -1,0 +1,355 @@
+---
+title: update
+description: Update Refine packages to the latest versions
+---
+
+The `update` command helps you keep all Refine packages up to date by interactively selecting which packages to update and to which version.
+
+## Usage
+
+```bash
+refine update [options]
+```
+
+## Options
+
+<ParamField path="-t, --tag <tag>" type="string" default="wanted">
+  Select which version to update packages to.
+  
+  **Choices:** `latest`, `next`
+  
+  **Default:** Version ranges in `package.json` will be installed
+  
+  ```bash
+  refine update --tag latest
+  ```
+</ParamField>
+
+<ParamField path="-a, --all" type="boolean" default="false">
+  Update all Refine packages to the selected tag without interactive prompts. If tag is not provided, version ranges in `package.json` will be installed.
+  
+  ```bash
+  refine update --all
+  ```
+</ParamField>
+
+<ParamField path="-d, --dry-run" type="boolean" default="false">
+  Get the installation command for outdated packages without automatically updating. Useful for reviewing changes before applying them.
+  
+  ```bash
+  refine update --dry-run
+  ```
+</ParamField>
+
+## How It Works
+
+The `update` command:
+
+1. Checks all installed `@refinedev/*` packages
+2. Compares current versions with available versions
+3. Displays a table of available updates
+4. Prompts for update strategy (or uses provided options)
+5. Updates `package.json` with new versions
+6. Runs package installation
+
+## Version Types
+
+The update command shows three version types:
+
+- **Current** - The version currently installed in your project
+- **Wanted** - The maximum version that satisfies the semver range in `package.json`
+- **Latest** - The latest stable version available on npm
+
+## Examples
+
+### Interactive Update
+
+Run the update command to see available updates:
+
+```bash
+refine update
+```
+
+```bash Output
+┌─────────────────────────────────────────────────────────────────┐
+│                      Available Updates                          │
+├──────────────────────────┬─────────┬─────────┬──────────────────┤
+│ Package                  │ Current │ Wanted  │ Latest           │
+├──────────────────────────┼─────────┼─────────┼──────────────────┤
+│ @refinedev/core          │ 4.45.0  │ 4.45.2  │ 4.46.0           │
+│ @refinedev/antd          │ 5.35.0  │ 5.35.2  │ 5.36.0           │
+│ @refinedev/react-router  │ 4.15.0  │ 4.15.1  │ 4.16.0           │
+└──────────────────────────┴─────────┴─────────┴──────────────────┘
+
+- Current: The version of the package that is currently installed
+- Wanted: The maximum version of the package that satisfies the semver range specified in `package.json`
+- Latest: The latest version of the package available on npm
+
+? Do you want to update all Refine packages for minor and patch versions?
+  ❯ Update all packages to latest "minor" version without any breaking changes.
+    Update all packages to the latest version that satisfies the semver(`wanted`) range specified in `package.json`
+    Use interactive mode. Choose this option for "major" version updates.
+```
+
+### Update to Latest Minor Versions
+
+Update all packages to the latest minor version (safe updates, no breaking changes):
+
+Select "Update all packages to latest 'minor' version" in the interactive prompt, or:
+
+```bash
+refine update --all
+```
+
+### Update to Wanted Versions
+
+Update to versions that satisfy your `package.json` semver ranges:
+
+```bash
+refine update --all --tag wanted
+```
+
+### Update to Latest Versions
+
+Update all packages to the absolute latest versions (may include breaking changes):
+
+```bash
+refine update --all --tag latest
+```
+
+### Update to Next (Beta) Versions
+
+Try pre-release versions:
+
+```bash
+refine update --all --tag next
+```
+
+### Preview Update Command
+
+See what would be updated without making changes:
+
+```bash
+refine update --dry-run
+```
+
+```bash Output
+pnpm add @refinedev/core@^4.46.0 @refinedev/antd@^5.36.0 @refinedev/react-router@^4.16.0
+```
+
+### Interactive Mode for Major Updates
+
+For major version updates with breaking changes, use interactive mode:
+
+```bash
+refine update
+```
+
+Then select "Use interactive mode" and choose which packages to update individually.
+
+## Update Strategies
+
+### Minor Updates (Recommended)
+
+Safe updates with no breaking changes:
+
+```bash
+refine update --all
+```
+
+- Updates to latest patch and minor versions
+- No breaking changes
+- Safe for production
+
+### Wanted Updates
+
+Respect your `package.json` version ranges:
+
+```bash
+refine update --all --tag wanted
+```
+
+If your `package.json` has:
+```json
+"@refinedev/core": "^4.45.0"
+```
+
+This will update to the latest `4.x.x` version.
+
+### Latest Updates
+
+Get the absolute latest versions:
+
+```bash
+refine update --all --tag latest
+```
+
+- May include breaking changes
+- Review changelog before updating
+- Test thoroughly after updating
+
+## Package Manager Support
+
+The update command works with all package managers:
+
+<CodeGroup>
+
+```bash npm
+refine update
+```
+
+```bash yarn
+refine update
+```
+
+```bash pnpm
+refine update
+```
+
+</CodeGroup>
+
+It automatically detects your package manager and uses the appropriate commands.
+
+## Best Practices
+
+### 1. Check Updates Regularly
+
+Run weekly or before starting new features:
+
+```bash
+refine update
+```
+
+### 2. Use Dry Run First
+
+Preview changes before applying:
+
+```bash
+refine update --dry-run
+```
+
+### 3. Update Minor Versions Frequently
+
+Stay current with bug fixes and improvements:
+
+```bash
+refine update --all
+```
+
+### 4. Test After Major Updates
+
+After updating to latest versions:
+
+```bash
+refine update --all --tag latest
+npm run test
+npm run build
+```
+
+### 5. Review Changelogs
+
+Before major updates, check:
+- [Refine Changelog](https://github.com/refinedev/refine/releases)
+- Breaking changes documentation
+- Migration guides
+
+## CI/CD Integration
+
+### Automated Dependency Updates
+
+Create a GitHub Action to check for updates:
+
+```yaml .github/workflows/update-dependencies.yml
+name: Update Dependencies
+
+on:
+  schedule:
+    - cron: '0 0 * * 1' # Weekly on Monday
+  workflow_dispatch:
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3
+      - uses: actions/setup-node@v3
+        with:
+          node-version: '20'
+      - run: npm ci
+      - run: npx refine update --all --dry-run
+```
+
+### Pre-deployment Checks
+
+```bash
+# In your CI pipeline
+refine update --dry-run
+if [ $? -eq 0 ]; then
+  echo "✓ All Refine packages are up to date"
+else
+  echo "⚠ Updates available - run 'refine update'"
+fi
+```
+
+## Troubleshooting
+
+### No Updates Available
+
+If all packages are up to date:
+
+```bash Output
+All `Refine` packages are up to date 🎉
+```
+
+### Conflicting Dependencies
+
+If you see dependency conflicts:
+
+1. Clear node_modules and lock file:
+   ```bash
+   rm -rf node_modules package-lock.json
+   npm install
+   ```
+
+2. Try updating one package at a time in interactive mode
+
+### Update Fails
+
+If installation fails after update:
+
+1. Revert `package.json` changes:
+   ```bash
+   git checkout package.json
+   npm install
+   ```
+
+2. Update packages individually:
+   ```bash
+   npm install @refinedev/core@latest
+   ```
+
+### Breaking Changes After Update
+
+If your app breaks after updating:
+
+1. Check the [migration guide](https://refine.dev/docs/migration-guide)
+2. Review breaking changes in changelogs
+3. Revert to previous versions if needed:
+   ```bash
+   git checkout package.json package-lock.json
+   npm install
+   ```
+
+## Version Compatibility
+
+Ensure compatible versions across packages:
+
+- `@refinedev/core` should be on the same major version as UI packages
+- Router packages should match your routing library version
+- Data providers should be compatible with your backend
+
+## Next Steps
+
+- [Check breaking changes](https://refine.dev/docs/migration-guide)
+- [View changelog](https://github.com/refinedev/refine/releases)
+- [Update your app](/cli/dev)

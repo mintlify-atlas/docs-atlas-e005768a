@@ -1,0 +1,367 @@
+---
+title: useCreate
+description: API reference for the useCreate data hook
+---
+
+`useCreate` is a modified version of TanStack Query's `useMutation` for create mutations.
+
+It uses the `create` method from the `dataProvider`.
+
+## Usage
+
+```tsx
+import { useCreate } from "@refinedev/core";
+
+interface IProduct {
+  id: number;
+  name: string;
+  price: number;
+}
+
+const { mutate } = useCreate<IProduct>();
+
+mutate({
+  resource: "products",
+  values: {
+    name: "New Product",
+    price: 99.99,
+  },
+});
+```
+
+## Parameters
+
+You can pass parameters either to the hook or to the `mutate`/`mutateAsync` functions. Parameters passed to the mutation functions override those passed to the hook.
+
+<ParamField path="resource" type="string">
+  Resource name for API data interactions.
+</ParamField>
+
+<ParamField path="values" type="TVariables">
+  Values for the mutation function - the data to create.
+</ParamField>
+
+<ParamField path="meta" type="MetaQuery">
+  Meta data for the dataProvider. Can be used to pass additional parameters to data provider methods.
+</ParamField>
+
+<ParamField path="dataProviderName" type="string">
+  If there is more than one `dataProvider`, you should specify which one to use.
+</ParamField>
+
+<ParamField path="invalidates" type="Array<keyof IQueryKeys>" default="['list', 'many']">
+  Specify which queries should be invalidated after successful mutation. Options: `'list'`, `'many'`, `'detail'`, `'resourceAll'`, `'all'`.
+</ParamField>
+
+<ParamField path="successNotification" type="OpenNotificationParams | false | ((data, values) => OpenNotificationParams | false)">
+  Success notification configuration. Set to `false` to disable.
+</ParamField>
+
+<ParamField path="errorNotification" type="OpenNotificationParams | false | ((error, values) => OpenNotificationParams | false)">
+  Error notification configuration. Set to `false` to disable.
+</ParamField>
+
+<ParamField path="mutationOptions" type="UseMutationOptions">
+  TanStack Query's `useMutation` options.
+  
+  <Expandable title="common options">
+    <ParamField path="onSuccess" type="(data, variables, context) => void">
+      Callback function called on successful mutation
+    </ParamField>
+    
+    <ParamField path="onError" type="(error, variables, context) => void">
+      Callback function called on failed mutation
+    </ParamField>
+    
+    <ParamField path="onSettled" type="(data, error, variables, context) => void">
+      Callback function called after mutation completes (success or error)
+    </ParamField>
+  </Expandable>
+</ParamField>
+
+<ParamField path="overtimeOptions" type="UseLoadingOvertimeOptionsProps">
+  Configuration for loading overtime behavior.
+</ParamField>
+
+## Return Values
+
+<ResponseField name="mutate" type="(params?: UseCreateParams) => void">
+  Function to trigger the mutation.
+</ResponseField>
+
+<ResponseField name="mutateAsync" type="(params?: UseCreateParams) => Promise<CreateResponse<TData>>">
+  Async version that returns a promise.
+</ResponseField>
+
+<ResponseField name="mutation" type="UseMutationResult">
+  TanStack Query's `useMutation` return object.
+  
+  <Expandable title="common properties">
+    <ResponseField name="data" type="CreateResponse<TData>">
+      The response data from the mutation
+    </ResponseField>
+    
+    <ResponseField name="isPending" type="boolean">
+      Loading state of the mutation
+    </ResponseField>
+    
+    <ResponseField name="isError" type="boolean">
+      Error state
+    </ResponseField>
+    
+    <ResponseField name="error" type="TError | null">
+      Error object if the mutation failed
+    </ResponseField>
+    
+    <ResponseField name="isSuccess" type="boolean">
+      Success state
+    </ResponseField>
+    
+    <ResponseField name="reset" type="() => void">
+      Reset the mutation state
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+<ResponseField name="overtime" type="object">
+  Loading overtime information.
+  
+  <Expandable title="properties">
+    <ResponseField name="elapsedTime" type="number">
+      Elapsed time in milliseconds
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+## Examples
+
+### Basic Usage
+
+```tsx
+import { useCreate } from "@refinedev/core";
+
+const { mutate } = useCreate();
+
+const handleSubmit = (values: IProduct) => {
+  mutate({
+    resource: "products",
+    values,
+  });
+};
+```
+
+### With Async/Await
+
+```tsx
+const { mutateAsync } = useCreate();
+
+const handleSubmit = async (values: IProduct) => {
+  try {
+    const result = await mutateAsync({
+      resource: "products",
+      values,
+    });
+    console.log("Created product:", result.data);
+  } catch (error) {
+    console.error("Failed to create product:", error);
+  }
+};
+```
+
+### Pre-configured Hook
+
+```tsx
+const { mutate } = useCreate({
+  resource: "products",
+});
+
+// Now you only need to pass values
+mutate({
+  values: {
+    name: "Product",
+    price: 99,
+  },
+});
+```
+
+### With Callbacks
+
+```tsx
+const { mutate } = useCreate({
+  mutationOptions: {
+    onSuccess: (data) => {
+      console.log("Product created:", data.data);
+    },
+    onError: (error) => {
+      console.error("Error:", error.message);
+    },
+  },
+});
+
+mutate({
+  resource: "products",
+  values: { name: "Product", price: 99 },
+});
+```
+
+### Custom Invalidation
+
+```tsx
+const { mutate } = useCreate();
+
+mutate({
+  resource: "products",
+  values: { name: "Product", price: 99 },
+  invalidates: ["list", "many", "detail"],
+});
+```
+
+### Disable Notifications
+
+```tsx
+const { mutate } = useCreate({
+  successNotification: false,
+  errorNotification: false,
+});
+```
+
+### Custom Notifications
+
+```tsx
+const { mutate } = useCreate({
+  successNotification: (data, values) => ({
+    message: `${data.data.name} created successfully!`,
+    description: "Success",
+    type: "success",
+  }),
+  errorNotification: (error) => ({
+    message: "Failed to create product",
+    description: error.message,
+    type: "error",
+  }),
+});
+```
+
+### With Meta Data
+
+```tsx
+const { mutate } = useCreate();
+
+mutate({
+  resource: "products",
+  values: { name: "Product", price: 99 },
+  meta: {
+    headers: { "X-Custom-Header": "value" },
+  },
+});
+```
+
+### With Loading State
+
+```tsx
+const { mutate, mutation } = useCreate();
+
+const handleSubmit = (values: IProduct) => {
+  mutate({
+    resource: "products",
+    values,
+  });
+};
+
+return (
+  <form onSubmit={handleSubmit}>
+    {/* form fields */}
+    <button type="submit" disabled={mutation.isPending}>
+      {mutation.isPending ? "Creating..." : "Create Product"}
+    </button>
+  </form>
+);
+```
+
+### Optimistic Updates
+
+```tsx
+import { useQueryClient } from "@tanstack/react-query";
+import { useCreate } from "@refinedev/core";
+
+const queryClient = useQueryClient();
+
+const { mutate } = useCreate({
+  mutationOptions: {
+    onMutate: async (variables) => {
+      // Cancel outgoing refetches
+      await queryClient.cancelQueries({ queryKey: ["products", "list"] });
+
+      // Snapshot the previous value
+      const previousProducts = queryClient.getQueryData(["products", "list"]);
+
+      // Optimistically update
+      queryClient.setQueryData(["products", "list"], (old: any) => ({
+        ...old,
+        data: [...old.data, { ...variables.values, id: "temp" }],
+      }));
+
+      return { previousProducts };
+    },
+    onError: (err, variables, context) => {
+      // Rollback on error
+      if (context?.previousProducts) {
+        queryClient.setQueryData(["products", "list"], context.previousProducts);
+      }
+    },
+  },
+});
+```
+
+## Type Parameters
+
+- `TData` - Result data type of the mutation. Extends `BaseRecord`.
+- `TError` - Custom error type that extends `HttpError`.
+- `TVariables` - Type of the values/payload for the mutation.
+
+## FAQ
+
+<AccordionGroup>
+  <Accordion title="How do I get the created record's ID?">
+    Access it from the `data` property:
+    
+    ```tsx
+    const { mutate } = useCreate({
+      mutationOptions: {
+        onSuccess: (data) => {
+          console.log("Created ID:", data.data.id);
+        },
+      },
+    });
+    ```
+  </Accordion>
+  
+  <Accordion title="Can I prevent automatic query invalidation?">
+    Yes, set `invalidates` to an empty array:
+    
+    ```tsx
+    mutate({
+      resource: "products",
+      values: { name: "Product" },
+      invalidates: [],
+    });
+    ```
+  </Accordion>
+  
+  <Accordion title="How do I handle validation errors?">
+    Validation errors are included in the error object:
+    
+    ```tsx
+    const { mutate } = useCreate({
+      mutationOptions: {
+        onError: (error) => {
+          if (error.errors) {
+            // Handle validation errors
+            console.log(error.errors);
+          }
+        },
+      },
+    });
+    ```
+  </Accordion>
+</AccordionGroup>

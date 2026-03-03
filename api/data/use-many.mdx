@@ -1,0 +1,308 @@
+---
+title: useMany
+description: API reference for the useMany data hook
+---
+
+`useMany` is a modified version of TanStack Query's `useQuery` for retrieving multiple records by their IDs from a resource.
+
+It uses the `getMany` method from the `dataProvider` if available, or falls back to multiple `getOne` calls.
+
+## Usage
+
+```tsx
+import { useMany } from "@refinedev/core";
+
+interface IProduct {
+  id: number;
+  name: string;
+  price: number;
+}
+
+const products = useMany<IProduct>({
+  resource: "products",
+  ids: [1, 2, 3, 4, 5],
+});
+```
+
+## Parameters
+
+<ParamField path="resource" type="string" required>
+  Resource name for API data interactions.
+</ParamField>
+
+<ParamField path="ids" type="BaseKey[]" required>
+  Array of record IDs to fetch. Each ID can be a `string` or `number`.
+</ParamField>
+
+<ParamField path="meta" type="MetaQuery">
+  Meta data for the dataProvider. Can be used to pass additional parameters to data provider methods.
+</ParamField>
+
+<ParamField path="dataProviderName" type="string" default="default">
+  If there is more than one `dataProvider`, you should specify which one to use.
+</ParamField>
+
+<ParamField path="queryOptions" type="UseQueryOptions">
+  TanStack Query's `useQuery` options.
+  
+  <Expandable title="common options">
+    <ParamField path="enabled" type="boolean">
+      Enable/disable the query. By default, the query is enabled when both `resource` and `ids` are defined.
+    </ParamField>
+    
+    <ParamField path="refetchOnWindowFocus" type="boolean">
+      Refetch on window focus
+    </ParamField>
+    
+    <ParamField path="staleTime" type="number">
+      Time in milliseconds after data is considered stale
+    </ParamField>
+    
+    <ParamField path="select" type="(data: GetManyResponse<TQueryFnData>) => GetManyResponse<TData>">
+      Transform the data returned by the query
+    </ParamField>
+  </Expandable>
+</ParamField>
+
+<ParamField path="successNotification" type="OpenNotificationParams | false | ((data, ids) => OpenNotificationParams | false)">
+  Success notification configuration. Set to `false` to disable.
+</ParamField>
+
+<ParamField path="errorNotification" type="OpenNotificationParams | false | ((error, ids) => OpenNotificationParams | false)">
+  Error notification configuration. Set to `false` to disable.
+</ParamField>
+
+<ParamField path="liveMode" type="'auto' | 'manual' | 'off'">
+  Live/Realtime mode configuration.
+</ParamField>
+
+<ParamField path="onLiveEvent" type="(event) => void">
+  Callback to handle live events.
+</ParamField>
+
+<ParamField path="liveParams" type="object">
+  Additional parameters for live queries.
+</ParamField>
+
+<ParamField path="overtimeOptions" type="UseLoadingOvertimeOptionsProps">
+  Configuration for loading overtime behavior.
+</ParamField>
+
+## Return Values
+
+<ResponseField name="result" type="object">
+  Simplified result object.
+  
+  <Expandable title="properties">
+    <ResponseField name="data" type="TData[]">
+      Array of fetched records
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+<ResponseField name="query" type="QueryObserverResult">
+  TanStack Query's `useQuery` return object.
+  
+  <Expandable title="common properties">
+    <ResponseField name="data" type="GetManyResponse<TData>">
+      Full response data including metadata
+    </ResponseField>
+    
+    <ResponseField name="isLoading" type="boolean">
+      Loading state (true on initial load)
+    </ResponseField>
+    
+    <ResponseField name="isFetching" type="boolean">
+      Fetching state (true on any fetch including refetch)
+    </ResponseField>
+    
+    <ResponseField name="isError" type="boolean">
+      Error state
+    </ResponseField>
+    
+    <ResponseField name="error" type="TError | null">
+      Error object if the query failed
+    </ResponseField>
+    
+    <ResponseField name="refetch" type="() => Promise<QueryObserverResult>">
+      Function to manually refetch
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+<ResponseField name="overtime" type="object">
+  Loading overtime information.
+  
+  <Expandable title="properties">
+    <ResponseField name="elapsedTime" type="number">
+      Elapsed time in milliseconds
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+## Examples
+
+### Basic Usage
+
+```tsx
+import { useMany } from "@refinedev/core";
+
+const { result, query } = useMany({
+  resource: "products",
+  ids: [1, 2, 3],
+});
+
+const products = result.data;
+// [{ id: 1, name: "Product 1" }, { id: 2, name: "Product 2" }, ...]
+```
+
+### With Dynamic IDs
+
+```tsx
+const [selectedIds, setSelectedIds] = useState<number[]>([]);
+
+const { result } = useMany({
+  resource: "products",
+  ids: selectedIds,
+  queryOptions: {
+    enabled: selectedIds.length > 0,
+  },
+});
+```
+
+### Fetching Related Data
+
+```tsx
+import { useList, useMany } from "@refinedev/core";
+
+// First, get a list of orders
+const { result: ordersResult } = useList({
+  resource: "orders",
+});
+
+// Extract unique product IDs from orders
+const productIds = [
+  ...new Set(ordersResult.data.map((order) => order.productId)),
+];
+
+// Fetch all related products
+const { result: productsResult } = useMany({
+  resource: "products",
+  ids: productIds,
+  queryOptions: {
+    enabled: productIds.length > 0,
+  },
+});
+```
+
+### With Meta Data
+
+```tsx
+const { result } = useMany({
+  resource: "products",
+  ids: [1, 2, 3],
+  meta: {
+    fields: ["id", "name", "price"],
+  },
+});
+```
+
+### With Data Transformation
+
+```tsx
+const { result } = useMany({
+  resource: "products",
+  ids: [1, 2, 3],
+  queryOptions: {
+    select: (data) => ({
+      ...data,
+      data: data.data.map((product) => ({
+        ...product,
+        displayName: `${product.name} - $${product.price}`,
+      })),
+    }),
+  },
+});
+```
+
+### Creating a Lookup Map
+
+```tsx
+const { result } = useMany({
+  resource: "categories",
+  ids: [1, 2, 3],
+});
+
+// Create a lookup map for efficient access
+const categoryMap = result.data.reduce((acc, category) => {
+  acc[category.id] = category;
+  return acc;
+}, {} as Record<number, ICategory>);
+
+// Now you can quickly look up categories by ID
+const category = categoryMap[1];
+```
+
+### Handling Empty IDs
+
+```tsx
+const { result, query } = useMany({
+  resource: "products",
+  ids: selectedIds,
+  queryOptions: {
+    enabled: selectedIds.length > 0,
+  },
+});
+
+if (selectedIds.length === 0) {
+  return <div>No products selected</div>;
+}
+
+if (query.isLoading) {
+  return <div>Loading...</div>;
+}
+
+return (
+  <ul>
+    {result.data.map((product) => (
+      <li key={product.id}>{product.name}</li>
+    ))}
+  </ul>
+);
+```
+
+## Type Parameters
+
+- `TQueryFnData` - Result data type returned by the query function. Extends `BaseRecord`.
+- `TError` - Custom error type that extends `HttpError`.
+- `TData` - Result data type returned by the `select` function. Extends `BaseRecord`. Defaults to `TQueryFnData`.
+
+## FAQ
+
+<AccordionGroup>
+  <Accordion title="What happens if the data provider doesn't support getMany?">
+    If the `getMany` method is not implemented in your data provider, Refine will automatically fall back to making multiple `getOne` requests in parallel.
+  </Accordion>
+  
+  <Accordion title="How do I prevent the query from running with empty IDs?">
+    Use the `queryOptions.enabled` parameter:
+    
+    ```tsx
+    const { result } = useMany({
+      resource: "products",
+      ids: selectedIds,
+      queryOptions: {
+        enabled: selectedIds.length > 0,
+      },
+    });
+    ```
+  </Accordion>
+  
+  <Accordion title="Is the order of results guaranteed to match the order of IDs?">
+    The order depends on your data provider implementation. Most data providers will return results in the same order as the requested IDs, but this is not guaranteed by Refine.
+  </Accordion>
+  
+  <Accordion title="What's the performance impact of using useMany vs multiple useOne calls?">
+    `useMany` is much more efficient as it makes a single API request (if your data provider supports `getMany`). Using multiple `useOne` calls would create multiple separate queries and API requests.
+  </Accordion>
+</AccordionGroup>
