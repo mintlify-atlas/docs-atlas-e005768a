@@ -1,0 +1,330 @@
+---
+title: useCreateMany
+description: API reference for the useCreateMany data hook
+---
+
+`useCreateMany` is a modified version of TanStack Query's `useMutation` for multiple create mutations.
+
+It uses the `createMany` method from the `dataProvider`. If the `dataProvider` doesn't have a `createMany` method, it will call `create` for each item individually.
+
+## Usage
+
+```tsx
+import { useCreateMany } from "@refinedev/core";
+
+interface IProduct {
+  id: number;
+  name: string;
+  price: number;
+}
+
+const { mutate } = useCreateMany<IProduct>();
+
+mutate({
+  resource: "products",
+  values: [
+    { name: "Product 1", price: 99.99 },
+    { name: "Product 2", price: 149.99 },
+  ],
+});
+```
+
+## Parameters
+
+You can pass parameters either to the hook or to the `mutate`/`mutateAsync` functions. Parameters passed to the mutation functions override those passed to the hook.
+
+<ParamField path="resource" type="string">
+  Resource name for API data interactions.
+</ParamField>
+
+<ParamField path="values" type="TVariables[]">
+  Array of values for the mutation function - the data to create.
+</ParamField>
+
+<ParamField path="meta" type="MetaQuery">
+  Meta data for the dataProvider. Can be used to pass additional parameters to data provider methods.
+</ParamField>
+
+<ParamField path="dataProviderName" type="string">
+  If there is more than one `dataProvider`, you should specify which one to use.
+</ParamField>
+
+<ParamField path="invalidates" type="Array<keyof IQueryKeys>" default="['list', 'many']">
+  Specify which queries should be invalidated after successful mutation. Options: `'list'`, `'many'`, `'detail'`, `'resourceAll'`, `'all'`.
+</ParamField>
+
+<ParamField path="successNotification" type="OpenNotificationParams | false | ((data, values) => OpenNotificationParams | false)">
+  Success notification configuration. Set to `false` to disable.
+</ParamField>
+
+<ParamField path="errorNotification" type="OpenNotificationParams | false | ((error, values) => OpenNotificationParams | false)">
+  Error notification configuration. Set to `false` to disable.
+</ParamField>
+
+<ParamField path="mutationOptions" type="UseMutationOptions">
+  TanStack Query's `useMutation` options.
+  
+  <Expandable title="common options">
+    <ParamField path="onSuccess" type="(data, variables, context) => void">
+      Callback function called on successful mutation
+    </ParamField>
+    
+    <ParamField path="onError" type="(error, variables, context) => void">
+      Callback function called on failed mutation
+    </ParamField>
+    
+    <ParamField path="onSettled" type="(data, error, variables, context) => void">
+      Callback function called after mutation completes (success or error)
+    </ParamField>
+  </Expandable>
+</ParamField>
+
+<ParamField path="overtimeOptions" type="UseLoadingOvertimeOptionsProps">
+  Configuration for loading overtime behavior.
+</ParamField>
+
+## Return Values
+
+<ResponseField name="mutate" type="(params?: UseCreateManyParams) => void">
+  Function to trigger the mutation.
+</ResponseField>
+
+<ResponseField name="mutateAsync" type="(params?: UseCreateManyParams) => Promise<CreateManyResponse<TData>>">
+  Async version that returns a promise.
+</ResponseField>
+
+<ResponseField name="mutation" type="UseMutationResult">
+  TanStack Query's `useMutation` return object.
+  
+  <Expandable title="common properties">
+    <ResponseField name="data" type="CreateManyResponse<TData>">
+      The response data from the mutation
+    </ResponseField>
+    
+    <ResponseField name="isPending" type="boolean">
+      Loading state of the mutation
+    </ResponseField>
+    
+    <ResponseField name="isError" type="boolean">
+      Error state
+    </ResponseField>
+    
+    <ResponseField name="error" type="TError | null">
+      Error object if the mutation failed
+    </ResponseField>
+    
+    <ResponseField name="isSuccess" type="boolean">
+      Success state
+    </ResponseField>
+    
+    <ResponseField name="reset" type="() => void">
+      Reset the mutation state
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+<ResponseField name="overtime" type="object">
+  Loading overtime information.
+  
+  <Expandable title="properties">
+    <ResponseField name="elapsedTime" type="number">
+      Elapsed time in milliseconds
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+## Examples
+
+### Basic Usage
+
+```tsx
+import { useCreateMany } from "@refinedev/core";
+
+const { mutate } = useCreateMany();
+
+const handleSubmit = (values: IProduct[]) => {
+  mutate({
+    resource: "products",
+    values,
+  });
+};
+```
+
+### With Async/Await
+
+```tsx
+const { mutateAsync } = useCreateMany();
+
+const handleSubmit = async (values: IProduct[]) => {
+  try {
+    const result = await mutateAsync({
+      resource: "products",
+      values,
+    });
+    console.log("Created products:", result.data);
+  } catch (error) {
+    console.error("Failed to create products:", error);
+  }
+};
+```
+
+### Pre-configured Hook
+
+```tsx
+const { mutate } = useCreateMany({
+  resource: "products",
+});
+
+// Now you only need to pass values
+mutate({
+  values: [
+    { name: "Product 1", price: 99 },
+    { name: "Product 2", price: 149 },
+  ],
+});
+```
+
+### With Callbacks
+
+```tsx
+const { mutate } = useCreateMany({
+  mutationOptions: {
+    onSuccess: (data) => {
+      console.log("Products created:", data.data);
+    },
+    onError: (error) => {
+      console.error("Error:", error.message);
+    },
+  },
+});
+
+mutate({
+  resource: "products",
+  values: [
+    { name: "Product 1", price: 99 },
+    { name: "Product 2", price: 149 },
+  ],
+});
+```
+
+### Custom Invalidation
+
+```tsx
+const { mutate } = useCreateMany();
+
+mutate({
+  resource: "products",
+  values: [
+    { name: "Product 1", price: 99 },
+    { name: "Product 2", price: 149 },
+  ],
+  invalidates: ["list", "many", "detail"],
+});
+```
+
+### Disable Notifications
+
+```tsx
+const { mutate } = useCreateMany({
+  successNotification: false,
+  errorNotification: false,
+});
+```
+
+### With Meta Data
+
+```tsx
+const { mutate } = useCreateMany();
+
+mutate({
+  resource: "products",
+  values: [
+    { name: "Product 1", price: 99 },
+    { name: "Product 2", price: 149 },
+  ],
+  meta: {
+    headers: { "X-Custom-Header": "value" },
+  },
+});
+```
+
+### Bulk Import
+
+```tsx
+import { useCreateMany } from "@refinedev/core";
+import { parse } from "papaparse";
+
+const BulkImport = () => {
+  const { mutate, mutation } = useCreateMany();
+
+  const handleFileUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+
+    parse(file, {
+      header: true,
+      complete: (results) => {
+        mutate({
+          resource: "products",
+          values: results.data,
+        });
+      },
+    });
+  };
+
+  return (
+    <div>
+      <input type="file" accept=".csv" onChange={handleFileUpload} />
+      {mutation.isPending && <p>Importing...</p>}
+      {mutation.isSuccess && <p>Imported {mutation.data?.data.length} products</p>}
+    </div>
+  );
+};
+```
+
+## Type Parameters
+
+- `TData` - Result data type of the mutation. Extends `BaseRecord`.
+- `TError` - Custom error type that extends `HttpError`.
+- `TVariables` - Type of the values/payload for the mutation.
+
+## FAQ
+
+<AccordionGroup>
+  <Accordion title="What happens if dataProvider doesn't have createMany?">
+    If the `dataProvider` doesn't implement the `createMany` method, Refine will automatically fall back to calling the `create` method for each item individually.
+  </Accordion>
+  
+  <Accordion title="How do I get the created records' IDs?">
+    Access them from the `data` property:
+    
+    ```tsx
+    const { mutate } = useCreateMany({
+      mutationOptions: {
+        onSuccess: (data) => {
+          const ids = data.data.map(item => item.id);
+          console.log("Created IDs:", ids);
+        },
+      },
+    });
+    ```
+  </Accordion>
+  
+  <Accordion title="Can I prevent automatic query invalidation?">
+    Yes, set `invalidates` to an empty array:
+    
+    ```tsx
+    mutate({
+      resource: "products",
+      values: [...],
+      invalidates: [],
+    });
+    ```
+  </Accordion>
+</AccordionGroup>
+
+## Related Hooks
+
+- [useCreate](/api/data/use-create)
+- [useUpdateMany](/api/data/use-update-many)
+- [useDeleteMany](/api/data/use-delete-many)

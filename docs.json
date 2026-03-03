@@ -97,8 +97,11 @@
               "api/data/use-one",
               "api/data/use-many",
               "api/data/use-create",
+              "api/data/use-create-many",
               "api/data/use-update",
+              "api/data/use-update-many",
               "api/data/use-delete",
+              "api/data/use-delete-many",
               "api/data/use-infinite-list",
               "api/data/use-custom"
             ]
@@ -108,9 +111,13 @@
             "pages": [
               "api/auth/use-login",
               "api/auth/use-logout",
+              "api/auth/use-register",
+              "api/auth/use-forgot-password",
+              "api/auth/use-update-password",
               "api/auth/use-is-authenticated",
               "api/auth/use-get-identity",
-              "api/auth/use-permissions"
+              "api/auth/use-permissions",
+              "api/auth/use-on-error"
             ]
           },
           {
@@ -125,7 +132,9 @@
             "pages": [
               "api/router/use-navigation",
               "api/router/use-go",
+              "api/router/use-back",
               "api/router/use-parse",
+              "api/router/use-parsed",
               "api/router/use-router-type"
             ]
           },
@@ -218,7 +227,10 @@
               "cli/build",
               "cli/run",
               "cli/update",
-              "cli/add"
+              "cli/add",
+              "cli/swizzle",
+              "cli/check-updates",
+              "cli/whoami"
             ]
           }
         ]

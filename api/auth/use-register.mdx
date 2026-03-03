@@ -1,0 +1,176 @@
+---
+title: useRegister
+---
+
+`useRegister` is a hook that calls the `register` method from the `authProvider` under the hood. It returns a mutation result from `@tanstack/react-query`.
+
+## Usage
+
+```tsx
+import { useRegister } from "@refinedev/core";
+
+const { mutate: register } = useRegister();
+
+register({
+  email: "john@mail.com",
+  password: "123456",
+});
+```
+
+## Parameters
+
+<ParamField path="mutationOptions" type="UseMutationOptions">
+  Options to configure the mutation from `@tanstack/react-query`.
+
+  <ParamField path="mutationOptions.onSuccess" type="function">
+    Callback function to be called on successful registration.
+  </ParamField>
+
+  <ParamField path="mutationOptions.onError" type="function">
+    Callback function to be called on registration error.
+  </ParamField>
+
+  <ParamField path="mutationOptions.meta" type="object">
+    Additional metadata to pass to the mutation.
+  </ParamField>
+</ParamField>
+
+## Return Values
+
+Returns a mutation result from `@tanstack/react-query`.
+
+<ResponseField name="mutate" type="function">
+  A function to trigger the registration mutation. Accepts registration credentials as a parameter.
+</ResponseField>
+
+<ResponseField name="mutateAsync" type="function">
+  An async version of `mutate` that returns a Promise.
+</ResponseField>
+
+<ResponseField name="isPending" type="boolean">
+  Indicates whether the registration mutation is in progress.
+</ResponseField>
+
+<ResponseField name="isSuccess" type="boolean">
+  Indicates whether the registration mutation was successful.
+</ResponseField>
+
+<ResponseField name="isError" type="boolean">
+  Indicates whether the registration mutation encountered an error.
+</ResponseField>
+
+<ResponseField name="data" type="AuthActionResponse">
+  The response data from the registration mutation.
+
+  <ResponseField name="data.success" type="boolean">
+    Indicates whether the registration was successful.
+  </ResponseField>
+
+  <ResponseField name="data.redirectTo" type="string" optional>
+    The URL to redirect to after successful registration.
+  </ResponseField>
+
+  <ResponseField name="data.error" type="Error | RefineError" optional>
+    Error object if registration failed.
+  </ResponseField>
+
+  <ResponseField name="data.successNotification" type="SuccessNotificationResponse" optional>
+    Notification message to display on successful registration.
+  </ResponseField>
+</ResponseField>
+
+<ResponseField name="error" type="Error | RefineError">
+  Error object if the mutation failed.
+</ResponseField>
+
+## Type Parameters
+
+<ParamField path="TVariables" type="object" default="{}">
+  Type of the variables object passed to the registration mutation. This is the shape of the data you pass when calling the `mutate` function.
+</ParamField>
+
+## Examples
+
+### Basic Usage
+
+```tsx
+import { useRegister } from "@refinedev/core";
+import { Form, Input, Button } from "antd";
+
+interface IRegisterForm {
+  email: string;
+  password: string;
+}
+
+const RegisterPage = () => {
+  const { mutate: register, isPending } = useRegister<IRegisterForm>();
+
+  const onFinish = (values: IRegisterForm) => {
+    register(values);
+  };
+
+  return (
+    <Form onFinish={onFinish}>
+      <Form.Item name="email" rules={[{ required: true }]}>
+        <Input placeholder="Email" />
+      </Form.Item>
+      <Form.Item name="password" rules={[{ required: true }]}>
+        <Input type="password" placeholder="Password" />
+      </Form.Item>
+      <Button type="primary" htmlType="submit" loading={isPending}>
+        Sign up
+      </Button>
+    </Form>
+  );
+};
+```
+
+### With Custom Callbacks
+
+```tsx
+import { useRegister } from "@refinedev/core";
+
+const { mutate: register } = useRegister({
+  mutationOptions: {
+    onSuccess: (data) => {
+      console.log("Registration successful", data);
+    },
+    onError: (error) => {
+      console.error("Registration failed", error);
+    },
+  },
+});
+
+register({
+  email: "john@mail.com",
+  password: "123456",
+});
+```
+
+### With Additional Fields
+
+```tsx
+import { useRegister } from "@refinedev/core";
+
+interface IRegisterForm {
+  email: string;
+  password: string;
+  name: string;
+  confirmPassword: string;
+}
+
+const { mutate: register } = useRegister<IRegisterForm>();
+
+register({
+  email: "john@mail.com",
+  password: "123456",
+  name: "John Doe",
+  confirmPassword: "123456",
+});
+```
+
+## Related Hooks
+
+- [useLogin](/api/auth/use-login)
+- [useForgotPassword](/api/auth/use-forgot-password)
+- [useUpdatePassword](/api/auth/use-update-password)

@@ -1,0 +1,429 @@
+---
+title: swizzle
+description: Export and customize Refine components
+---
+
+The `swizzle` command allows you to export components or functions from Refine packages to customize them in your project. This gives you full control over the UI and behavior without losing the ability to update Refine packages.
+
+## Usage
+
+```bash
+refine swizzle
+```
+
+## How It Works
+
+The `swizzle` command:
+
+1. Scans your project for installed Refine packages with swizzle configuration
+2. Presents an interactive list of packages to choose from
+3. Shows available components/functions from the selected package
+4. Exports the selected component to your project's source directory
+5. Automatically installs any required dependencies
+6. Preserves code formatting and imports
+
+## What Can Be Swizzled
+
+You can swizzle components and functions from various Refine packages:
+
+- **UI Framework Packages** - Ant Design, Material UI, Mantine, Chakra UI components
+- **Core Packages** - Hooks, utilities, and helper functions
+- **Data Providers** - Provider implementations
+- **Auth Providers** - Authentication logic
+
+## Examples
+
+### Interactive Mode
+
+Run the swizzle command to start the interactive process:
+
+```bash
+refine swizzle
+```
+
+```bash Output
+┌─────────────────────────────────────────────────────────────┐
+│        Found 5 installed Refine packages with               │
+│              swizzle configuration.                         │
+└─────────────────────────────────────────────────────────────┘
+
+? Which package do you want to swizzle?
+  ❯ Ant Design
+    Material UI
+    Mantine
+    @refinedev/core
+    @refinedev/react-router
+```
+
+### Swizzle an Ant Design Component
+
+Swizzle a table component from Ant Design:
+
+```bash
+refine swizzle
+```
+
+1. Select **Ant Design** from the package list
+2. Select the component you want to customize (e.g., `<List>`, `<Edit>`, `<Show>`)
+3. The component will be exported to your `src/components` directory
+
+```bash Output
+✓ Component exported successfully!
+
+📁 Created files:
+  src/components/list/index.tsx
+
+💡 You can now customize this component to fit your needs.
+   Import it in your pages to use the customized version.
+```
+
+### Swizzle with Auto Dependencies
+
+When you swizzle a component that requires additional packages, they're automatically installed:
+
+```bash
+refine swizzle
+```
+
+Select a component that needs dependencies:
+
+```bash Output
+✓ Component exported successfully!
+
+📦 Installing required packages:
+  @ant-design/icons
+  dayjs
+
+✓ Dependencies installed
+```
+
+## Exported File Structure
+
+When you swizzle a component, it's exported to your source directory with the following structure:
+
+```
+src/
+├── components/
+│   └── list/
+│       └── index.tsx    # Swizzled component
+```
+
+The exported file includes:
+
+- Complete component source code
+- All necessary imports
+- Type definitions
+- Default export for easy importing
+
+## Using Swizzled Components
+
+After swizzling a component, import and use it in your application:
+
+```tsx src/pages/products/list.tsx
+import { List } from "@components/list";
+
+export const ProductList = () => {
+  return (
+    <List>
+      {/* Your customizations here */}
+    </List>
+  );
+};
+```
+
+## Customization Examples
+
+### Custom List Component
+
+After swizzling the List component, customize the header:
+
+```tsx src/components/list/index.tsx
+import { Card } from "antd";
+
+export const List: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  return (
+    <Card
+      title="My Custom List Header"
+      extra={<button>Custom Action</button>}
+    >
+      {children}
+    </Card>
+  );
+};
+```
+
+### Custom Hook Implementation
+
+Swizzle and modify a core hook:
+
+```tsx src/hooks/useCustomTable.ts
+import { useTable } from "@refinedev/core";
+
+export const useCustomTable = () => {
+  const table = useTable({
+    // Add your custom default configuration
+    pagination: {
+      pageSize: 20,
+    },
+  });
+
+  return table;
+};
+```
+
+## File Transformations
+
+The swizzle command applies several transformations:
+
+1. **Import Reordering** - Organizes imports for better readability
+2. **Code Formatting** - Applies Prettier formatting automatically
+3. **Block Parsing** - Removes internal swizzle markers
+4. **Path Resolution** - Updates relative import paths
+
+## Component Groups
+
+Components are organized by groups for easier navigation:
+
+### Ant Design
+- **Layout** - Sider, Header, Footer, Title
+- **CRUD** - List, Create, Edit, Show
+- **Fields** - Text, Number, Date, Boolean, Email, URL
+- **Buttons** - Create, Edit, Delete, Show, Clone, Refresh
+
+### Material UI
+- **Layout** - Sider, Header, Footer, Title
+- **CRUD** - List, Create, Edit, Show
+- **Fields** - Text, Number, Date, Boolean, Email, URL
+- **Buttons** - Create, Edit, Delete, Show, Clone, Refresh
+
+### Core
+- **Hooks** - Data hooks, auth hooks, router hooks
+- **Utilities** - Helper functions and utilities
+
+## Best Practices
+
+### 1. Swizzle Only What You Need
+
+Don't swizzle components unnecessarily. Only export components you need to customize:
+
+```bash
+# Only swizzle when you need customization
+refine swizzle
+```
+
+### 2. Maintain Compatibility
+
+When customizing swizzled components, maintain the same props interface:
+
+```tsx
+// ✓ Good - maintains the original interface
+export const List: React.FC<ListProps> = (props) => {
+  return <CustomList {...props} />;
+};
+
+// ✗ Bad - breaking the interface
+export const List = (newProps) => {
+  return <CustomList />;
+};
+```
+
+### 3. Document Your Changes
+
+Add comments explaining your customizations:
+
+```tsx
+// Swizzled from @refinedev/antd v5.36.0
+// Customization: Added company logo to header
+export const Header = () => {
+  return (
+    <div>
+      <img src="/logo.png" alt="Company" />
+      {/* Original header content */}
+    </div>
+  );
+};
+```
+
+### 4. Version Control
+
+Commit swizzled components to version control:
+
+```bash
+git add src/components/
+git commit -m "Swizzle List component for custom styling"
+```
+
+### 5. Keep Track of Updates
+
+When updating Refine packages, review changes to swizzled components:
+
+```bash
+# Before updating
+refine swizzle  # Re-swizzle to a different location
+# Compare changes manually
+```
+
+## Package-Specific Examples
+
+### Ant Design Package
+
+Swizzle the Edit component:
+
+```bash
+refine swizzle
+# Select: Ant Design > Edit
+```
+
+Customize the Edit component:
+
+```tsx src/components/edit/index.tsx
+import { Edit as AntdEdit } from "antd";
+
+export const Edit = (props) => {
+  return (
+    <AntdEdit
+      {...props}
+      saveButtonProps={{
+        ...props.saveButtonProps,
+        size: "large",
+      }}
+    />
+  );
+};
+```
+
+### Material UI Package
+
+Swizzle the DataGrid component:
+
+```bash
+refine swizzle
+# Select: Material UI > DataGrid
+```
+
+### Core Package
+
+Swizzle a custom hook:
+
+```bash
+refine swizzle
+# Select: @refinedev/core > useTable
+```
+
+## Troubleshooting
+
+### No Packages Found
+
+If you see "No Refine packages found with swizzle configuration":
+
+```bash
+# Install a UI package first
+npm install @refinedev/antd
+```
+
+### Component Already Exists
+
+If the target file already exists:
+
+```bash Output
+✗ Component already exists at:
+  src/components/list/index.tsx
+
+Delete or rename the existing file to continue.
+```
+
+Solution:
+
+```bash
+# Rename or backup the existing file
+mv src/components/list/index.tsx src/components/list/index.backup.tsx
+
+# Run swizzle again
+refine swizzle
+```
+
+### Source Path Not Found
+
+If the source component can't be found:
+
+1. Ensure the package is properly installed
+2. Update to the latest version of the package
+3. Check package integrity:
+
+```bash
+rm -rf node_modules package-lock.json
+npm install
+```
+
+### Import Errors After Swizzling
+
+If you get import errors after swizzling:
+
+1. Check your TypeScript configuration
+2. Verify path aliases in `tsconfig.json`:
+
+```json tsconfig.json
+{
+  "compilerOptions": {
+    "paths": {
+      "@components/*": ["./src/components/*"]
+    }
+  }
+}
+```
+
+3. Restart your development server:
+
+```bash
+refine dev
+```
+
+### Missing Dependencies
+
+If required packages aren't installed automatically:
+
+```bash
+# Check the error message for required packages
+# Install them manually
+npm install @ant-design/icons dayjs
+```
+
+## Advanced Usage
+
+### Custom Component Paths
+
+By default, components are exported to `src/components/`. The path is determined by your project structure.
+
+### Re-swizzling Components
+
+To update a swizzled component:
+
+1. Delete or rename the existing file
+2. Run `refine swizzle` again
+3. Manually merge your customizations
+
+### Swizzle Multiple Components
+
+Swizzle components one at a time, committing after each:
+
+```bash
+refine swizzle  # Swizzle List
+git commit -m "Swizzle List component"
+
+refine swizzle  # Swizzle Edit
+git commit -m "Swizzle Edit component"
+```
+
+## Migration Considerations
+
+When updating Refine packages:
+
+1. **Check Breaking Changes** - Review changelog for swizzled components
+2. **Test Thoroughly** - Swizzled components may need updates
+3. **Re-swizzle if Needed** - Compare with new versions and update accordingly
+
+## Next Steps
+
+- [Customize your UI](/guides/ui-frameworks)
+- [Learn about component customization](https://refine.dev/docs/ui-integrations/ant-design/introduction)
+- [Explore available components](https://refine.dev/docs/ui-integrations/ant-design/components/basic-views)
